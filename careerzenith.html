@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerZenith — Career Operating System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* ============ DESIGN TOKENS ============ */
+:root{
+  --ink-950:#48208F;
+  --ink-800:#17151A;
+  --ink-700:#35156F;
+  --ink-600:#5C5567;
+  --ink-400:#77727D;
+  --ink-300:#A6A0AC;
+  --ink-200:#C9C4D1;
+  --ink-100:#E7E4EA;
+
+  --paper:#FAF9FC;
+  --paper-raised:#FFFFFF;
+  --paper-sunk:#F1EEF7;
+  --line:#E3DFEA;
+  --line-soft:#ECE9F2;
+
+  --indigo:#6330F0;
+  --indigo-dark:#48208F;
+  --indigo-soft:#EEE8FF;
+
+  --gold:#F0B429;
+  --gold-dark:#8A5A00;
+  --gold-soft:#FFF6D6;
+
+  --green:#159447;
+  --green-soft:#E8F7EE;
+  --amber:#9C5F00;
+  --amber-soft:#FFF1D9;
+  --rose:#C23B4B;
+  --rose-soft:#FBE4E7;
+
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:16px;
+  --shadow-sm:0 2px 8px rgba(30,20,50,.06);
+  --shadow-md:0 8px 24px rgba(30,20,50,.12);
+  --shadow-lg:0 20px 50px rgba(30,20,50,.20);
+
+  --font-display:'Inter', -apple-system, sans-serif;
+  --font-body:'Inter', -apple-system, sans-serif;
+  --font-mono:'Inter', -apple-system, sans-serif;
+  --font-editorial:'Caveat', cursive;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  font-family:var(--font-body);
+  background:var(--paper);
+  color:var(--ink-800);
+  -webkit-font-smoothing:antialiased;
+  font-size:14px;
+  line-height:1.5;
+}
+a{color:inherit; text-decoration:none;}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+input,textarea,select{font-family:inherit; font-size:inherit; color:inherit;}
+::selection{background:var(--gold-soft);}
+:focus-visible{outline:2px solid var(--indigo); outline-offset:2px;}
+h1,h2,h3,h4{font-family:var(--font-display); font-weight:800; color:var(--ink-950); line-height:1.2;}
+.mono{font-family:var(--font-mono);}
+.muted{color:var(--ink-400);}
+.small{font-size:12px;}
+.hidden{display:none !important;}
+
+/* scrollbar */
+::-webkit-scrollbar{width:8px; height:8px;}
+::-webkit-scrollbar-thumb{background:var(--ink-200); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ============ LAYOUT SHELL ============ */
+#app{min-height:100vh;}
+.shell{display:flex; min-height:100vh;}
+
+.sidebar{
+  width:230px; flex-shrink:0; background:#FFFFFF; color:var(--ink-700);
+  display:flex; flex-direction:column; position:sticky; top:0; height:100vh;
+  border-right:1px solid var(--line);
+}
+.sidebar .brand{
+  display:flex; align-items:center; gap:10px; padding:22px 20px 18px;
+  font-family:var(--font-display); font-size:19px; font-weight:800; color:var(--ink-950);
+  border-bottom:1px solid var(--line);
+}
+.sidebar .brand .mark{
+  width:28px; height:28px; border-radius:7px; background:linear-gradient(155deg,var(--indigo) 0%, var(--indigo-dark) 100%);
+  display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:700; font-size:15px; color:#fff;
+}
+.sidebar nav{flex:1; padding:14px 12px; overflow-y:auto;}
+.sidebar .nav-item{
+  position:relative; display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:8px;
+  font-size:13.5px; font-weight:500; color:var(--ink-600); margin-bottom:2px; transition:background .15s;
+}
+.sidebar .nav-item i{width:16px; text-align:center; font-size:14px; opacity:.75;}
+.sidebar .nav-item:hover{background:var(--paper-sunk); color:var(--ink-800);}
+.sidebar .nav-item.active{background:var(--indigo-soft); color:var(--indigo);}
+.sidebar .nav-item.active::before{
+  content:''; position:absolute; left:-12px; top:8px; bottom:8px; width:3px;
+  border-radius:0 3px 3px 0; background:var(--indigo);
+}
+.sidebar .nav-section-label{font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-400); padding:16px 12px 6px;}
+.sidebar .foot{padding:14px 16px 18px; border-top:1px solid var(--line);}
+.sidebar .credits-pill{
+  display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--indigo-soft);
+  border:1px solid var(--line); border-radius:10px; padding:9px 12px; font-size:12.5px;
+}
+.sidebar .credits-pill .val{font-family:var(--font-mono); color:var(--indigo-dark); font-weight:700;}
+
+.main{flex:1; min-width:0; display:flex; flex-direction:column;}
+.topbar{
+  height:60px; flex-shrink:0; background:var(--paper-raised); border-bottom:1px solid var(--line);
+  display:flex; align-items:center; gap:14px; padding:0 24px; position:sticky; top:0; z-index:30;
+}
+.topbar .search-trigger{
+  flex:1; max-width:420px; display:flex; align-items:center; gap:9px; background:var(--paper);
+  border:1px solid var(--line); border-radius:8px; padding:8px 12px; color:var(--ink-400); font-size:13px;
+}
+.topbar .search-trigger:hover{border-color:var(--ink-300);}
+.topbar .spacer{flex:1;}
+.topbar .icon-btn{
+  position:relative; width:36px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+  color:var(--ink-600); font-size:15px;
+}
+.topbar .icon-btn:hover{background:var(--paper-sunk);}
+.topbar .icon-btn .dot{position:absolute; top:6px; right:7px; width:7px; height:7px; border-radius:50%; background:var(--rose); border:1.5px solid var(--paper-raised);}
+.topbar .avatar{
+  width:34px; height:34px; border-radius:50%; background:var(--indigo-soft); color:var(--indigo-dark);
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12.5px; border:1px solid var(--line);
+}
+.content{flex:1; padding:28px 32px 60px; max-width:1180px; width:100%; margin:0 auto;}
+.content.wide{max-width:1320px;}
+
+/* ============ TYPE / PAGE HEAD ============ */
+.page-head{display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:22px; flex-wrap:wrap;}
+.page-head h1{font-size:26px;}
+.eyebrow{font-size:11px; text-transform:uppercase; letter-spacing:.09em; color:var(--gold-dark); font-weight:600; margin-bottom:6px; display:block;}
+.page-head p.sub{color:var(--ink-400); font-size:13.5px; margin-top:4px;}
+
+/* ============ CARDS / COMPONENTS ============ */
+.card{background:var(--paper-raised); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-sm);}
+.card-pad{padding:20px;}
+.grid{display:grid; gap:18px;}
+.grid-2{grid-template-columns:1fr 1fr;}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-dash{grid-template-columns:2fr 1fr;}
+@media(max-width:900px){.grid-2,.grid-3,.grid-dash{grid-template-columns:1fr;}}
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:9px 16px;
+  border-radius:10px; font-size:13px; font-weight:600; border:1px solid transparent; transition:all .12s; white-space:nowrap;
+}
+.btn-primary{background:var(--indigo); color:#fff;}
+.btn-primary:hover{background:var(--indigo-dark); transform:translateY(-1px); box-shadow:0 4px 12px rgba(99,48,240,.18);}
+.btn-primary:active{transform:translateY(0);}
+.btn-secondary{background:var(--paper-raised); color:var(--ink-800); border-color:var(--line);}
+.btn-secondary:hover{border-color:var(--ink-300); background:var(--paper);}
+.btn-ghost{color:var(--ink-600);}
+.btn-ghost:hover{background:var(--paper-sunk);}
+.btn-gold{background:var(--gold); color:var(--ink-800);}
+.btn-gold:hover{filter:brightness(1.06);}
+.btn-danger{background:var(--rose-soft); color:var(--rose);}
+.btn-sm{padding:6px 11px; font-size:12px;}
+.btn-block{width:100%;}
+.btn:disabled{opacity:.5; cursor:not-allowed;}
+
+.chip{display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:600; background:var(--paper-sunk); color:var(--ink-600); border:1px solid var(--line);}
+.chip.active{background:var(--indigo); color:#fff; border-color:var(--indigo);}
+.chip.on-gold{background:var(--gold-soft); color:var(--gold-dark); border-color:transparent;}
+.chip.on-green{background:var(--green-soft); color:var(--green); border-color:transparent;}
+.chip.on-rose{background:var(--rose-soft); color:var(--rose); border-color:transparent;}
+.chip.on-amber{background:var(--amber-soft); color:var(--amber); border-color:transparent;}
+.chip-row{display:flex; gap:7px; flex-wrap:wrap;}
+
+.badge-dot{display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:6px;}
+
+label.field-label{display:block; font-size:12px; font-weight:600; color:var(--ink-600); margin-bottom:6px;}
+.input, textarea.input, select.input{
+  width:100%; padding:9px 12px; border:1px solid var(--line); border-radius:8px; background:var(--paper-raised); font-size:13.5px;
+}
+.input:focus, textarea.input:focus, select.input:focus{border-color:var(--indigo);}
+textarea.input{resize:vertical; min-height:80px;}
+.field{margin-bottom:16px;}
+
+hr.rule{border:none; border-top:1px solid var(--line); margin:18px 0;}
+
+/* Score ring — signature element */
+.score-ring{position:relative; width:84px; height:84px; flex-shrink:0;}
+.score-ring svg{transform:rotate(-90deg);}
+.score-ring .track{fill:none; stroke:var(--paper-sunk); stroke-width:7;}
+.score-ring .fill{fill:none; stroke-width:7; stroke-linecap:round; transition:stroke-dashoffset .6s ease;}
+.score-ring .num{
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-weight:700; color:var(--ink-950);
+}
+.score-ring .num .n{font-size:22px; line-height:1;}
+.score-ring .num .d{font-size:8.5px; color:var(--ink-400); font-family:var(--font-body); font-weight:600; letter-spacing:.03em;}
+.score-ring.sm{width:52px; height:52px;}
+.score-ring.sm .num .n{font-size:15px;}
+.score-ring.sm .num .d{display:none;}
+
+.bar{height:6px; border-radius:4px; background:var(--paper-sunk); overflow:hidden;}
+.bar .fill{height:100%; border-radius:4px; background:var(--indigo);}
+
+.toast-wrap{position:fixed; top:18px; right:18px; z-index:200; display:flex; flex-direction:column; gap:8px;}
+.toast{
+  background:var(--ink-950); color:#fff; padding:11px 16px; border-radius:10px; font-size:12.5px; font-weight:500;
+  box-shadow:var(--shadow-lg); display:flex; align-items:center; gap:9px; min-width:220px; animation:toastin .25s ease;
+}
+.toast i{color:var(--gold-soft);}
+@keyframes toastin{from{opacity:0; transform:translateY(-8px);} to{opacity:1; transform:translateY(0);}}
+
+.modal-overlay{position:fixed; inset:0; background:rgba(9,7,12,.5); display:flex; align-items:center; justify-content:center; z-index:150; padding:20px;}
+.modal{background:var(--paper-raised); border-radius:var(--radius-lg); box-shadow:var(--shadow-lg); width:100%; max-width:480px; max-height:88vh; overflow-y:auto;}
+.modal.wide{max-width:680px;}
+.modal-head{display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--line);}
+.modal-head h3{font-size:17px;}
+.modal-body{padding:22px;}
+.modal-close{width:30px; height:30px; border-radius:7px; display:flex; align-items:center; justify-content:center; color:var(--ink-400);}
+.modal-close:hover{background:var(--paper-sunk);}
+
+.drawer-overlay{position:fixed; inset:0; background:rgba(9,7,12,.4); z-index:140;}
+.drawer{position:fixed; top:0; right:0; height:100vh; width:400px; max-width:92vw; background:var(--paper-raised); box-shadow:var(--shadow-lg); z-index:145; overflow-y:auto;}
+
+.tab-row{display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:20px;}
+.tab-btn{padding:10px 4px; font-size:13px; font-weight:600; color:var(--ink-400); border-bottom:2px solid transparent; margin-right:22px;}
+.tab-btn.active{color:var(--ink-950); border-color:var(--indigo);}
+
+.empty-state{text-align:center; padding:50px 20px; color:var(--ink-400);}
+.empty-state i{font-size:26px; color:var(--ink-200); margin-bottom:12px; display:block;}
+.empty-state h4{color:var(--ink-700); margin-bottom:5px; font-size:15px;}
+
+.avatar-sq{width:34px; height:34px; border-radius:9px; background:var(--ink-100); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; color:var(--ink-700); flex-shrink:0;}
+
+/* premium lock overlay */
+.lock-wrap{position:relative;}
+.lock-veil{
+  position:absolute; inset:0; backdrop-filter:blur(3px); background:rgba(243,241,234,.72);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; border-radius:inherit; gap:9px; padding:16px;
+}
+.lock-veil i{font-size:18px; color:var(--gold-dark);}
+
+/* landing */
+.landing-hero{padding:70px 8vw 50px; text-align:left; position:relative; overflow:hidden; background:var(--ink-950); color:#fff;}
+.landing-hero .kicker{color:var(--gold-soft); font-size:12px; text-transform:uppercase; letter-spacing:.14em; font-weight:600; margin-bottom:18px;}
+.landing-hero h1{font-size:46px; color:#fff; max-width:720px; line-height:1.12;}
+.landing-hero p{color:#E4DAFF; max-width:560px; margin-top:18px; font-size:15.5px;}
+.landing-nav{display:flex; align-items:center; justify-content:space-between; padding:20px 8vw; position:relative; z-index:2;}
+.flywheel{display:flex; align-items:center; gap:0; flex-wrap:wrap; margin-top:34px;}
+.flywheel .step{display:flex; align-items:center; gap:10px;}
+.flywheel .step .lbl{font-family:var(--font-mono); font-size:11px; color:var(--gold-soft); border:1px solid rgba(255,246,214,.35); padding:7px 12px; border-radius:999px;}
+.flywheel .arrow{color:#9C89D9; margin:0 6px; font-size:12px;}
+.landing-section{padding:60px 8vw;}
+.pillar-card{background:var(--paper-raised); border:1px solid var(--line); border-radius:var(--radius-lg); padding:26px; box-shadow:var(--shadow-sm);}
+.pillar-card .num{font-family:var(--font-editorial); font-size:24px; color:var(--indigo); font-weight:700;}
+
+@media(max-width:880px){
+  .sidebar{display:none;}
+  .content{padding:18px;}
+  .landing-hero h1{font-size:32px;}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ======================================================================
+   CAREERZENITH — PROTOTYPE DATA MODEL
+   Consistent dummy entities referenced across dashboard, board, tracker,
+   community and resume modules.
+   ====================================================================== */
+
+const SKILL_LIB = ["Python","SQL","AWS","Docker","System Design","React","Node.js","TypeScript","Kubernetes","Data Structures","Product Sense","Stakeholder Management","Figma","A/B Testing","Excel Modeling"];
+
+const DATA = {
+  user:{
+    name:"Aarav Mehta",
+    initials:"AM",
+    careerTrack:"Technology",
+    location:"Bengaluru, India",
+    education:"B.Tech, Computer Science — VIT Vellore, 2026",
+    experience:"1 internship (6 mo) · SDE Intern, Nimbus Cloud",
+    careerGoal:"Land a Backend Engineer role at a Series B–D product company within 4 months",
+    skills:["Python","SQL","Docker","React","Data Structures","Node.js"],
+    preferredRoles:["Backend Engineer","Full-Stack Engineer"],
+    preferredLocations:["Bengaluru","Remote (India)"],
+    profileCompleteness:78,
+  },
+  reputation:{score:412, tier:"Trusted Contributor", badges:["First Post","Helpful x10","OA Insider"], contributions:14},
+  credits:{
+    balance:265,
+    ledger:[
+      {label:"Shared OA experience — Meridian Systems", delta:+40, when:"3 days ago"},
+      {label:"Helpful reaction milestone", delta:+15, when:"5 days ago"},
+      {label:"Redeemed — Premium ATS scan", delta:-50, when:"9 days ago"},
+      {label:"Completed profile section", delta:+20, when:"12 days ago"},
+      {label:"Weekly login streak", delta:+10, when:"14 days ago"},
+    ]
+  },
+  premium:false,
+
+  jobs:[
+    {
+      id:"j1", title:"Backend Engineer II", company:"Meridian Systems", companyInit:"MS",
+      location:"Bengaluru, IN", workMode:"Hybrid", employmentType:"Full-time",
+      salary:"₹18L – ₹24L / yr", posted:"2 days ago", industry:"Fintech Infrastructure",
+      skills:["Python","SQL","AWS","Docker","System Design"], experienceReq:"1–3 yrs",
+      description:"Meridian Systems builds the settlement infrastructure behind 40+ regional banks. You'll own services that process real-time payment reconciliation at scale.",
+      responsibilities:["Design and own backend services for the reconciliation engine","Improve reliability of payment settlement pipelines","Partner with infra team on AWS cost & scaling","Participate in on-call rotation"],
+      requirements:["1-3 years backend experience","Strong Python fundamentals","Working SQL knowledge","Exposure to distributed systems"],
+      benefits:["Health cover for family","Learning stipend ₹50k/yr","Hybrid — 2 days WFH","ESOPs"],
+      score:{overall:86, skill:9, experience:8, alignment:9, preference:8, seniority:9},
+      fitStrong:["Python — strong evidence across 2 projects","SQL — used in internship","Career direction matches Backend track"],
+      fitGaps:[{label:"System Design — limited evidence on resume", severity:"major"},{label:"AWS — mentioned but not demonstrated", severity:"moderate"}],
+      recommendedAction:"apply",
+      saved:true, applied:true,
+    },
+    {
+      id:"j2", title:"Software Engineer, Full-Stack", company:"Northbeam Labs", companyInit:"NB",
+      location:"Remote (India)", workMode:"Remote", employmentType:"Full-time",
+      salary:"₹14L – ₹19L / yr", posted:"5 days ago", industry:"B2B SaaS",
+      skills:["React","Node.js","TypeScript","SQL"], experienceReq:"0–2 yrs",
+      description:"Northbeam Labs builds workflow automation tools for mid-market operations teams. Small, senior-heavy team shipping weekly.",
+      responsibilities:["Ship features across the React/Node stack","Own small services end-to-end","Write and review PRs with senior engineers"],
+      requirements:["Comfortable across frontend and backend","TypeScript preferred","Portfolio or GitHub required"],
+      benefits:["Fully remote","Flexible hours","Annual offsite","MacBook Pro"],
+      score:{overall:81, skill:8, experience:7, alignment:8, preference:9, seniority:8},
+      fitStrong:["React — used in 2 shipped projects","Node.js — internship experience","Remote preference matches"],
+      fitGaps:[{label:"TypeScript — not on resume", severity:"moderate"}],
+      recommendedAction:"apply",
+      saved:true, applied:true,
+    },
+    {
+      id:"j3", title:"Data Engineer I", company:"Solace Analytics", companyInit:"SA",
+      location:"Pune, IN", workMode:"On-site", employmentType:"Full-time",
+      salary:"₹12L – ₹16L / yr", posted:"1 week ago", industry:"Data & Analytics",
+      skills:["Python","SQL","AWS","Kubernetes"], experienceReq:"0–2 yrs",
+      description:"Solace Analytics builds pipelines that power retail demand forecasting for 200+ D2C brands.",
+      responsibilities:["Build and maintain ETL pipelines","Optimize query performance across warehouses","Monitor pipeline health and data quality"],
+      requirements:["Strong SQL","Python for data processing","Basic cloud experience"],
+      benefits:["Relocation support","On-site cafeteria","Health cover"],
+      score:{overall:64, skill:6, experience:6, alignment:5, preference:4, seniority:7},
+      fitStrong:["Python & SQL — direct match"],
+      fitGaps:[{label:"Kubernetes — no evidence", severity:"major"},{label:"Location — on-site only, outside preference", severity:"major"},{label:"Career direction — closer to data than backend", severity:"moderate"}],
+      recommendedAction:"investigate",
+      saved:false, applied:false,
+    },
+    {
+      id:"j4", title:"Product Manager, Growth", company:"Lattice & Co.", companyInit:"LC",
+      location:"Bengaluru, IN", workMode:"Hybrid", employmentType:"Full-time",
+      salary:"₹16L – ₹22L / yr", posted:"3 days ago", industry:"Consumer Tech",
+      skills:["Product Sense","A/B Testing","Stakeholder Management","Excel Modeling"], experienceReq:"1–3 yrs",
+      description:"Lattice & Co. runs growth for a 5M MAU consumer app. This role owns the activation funnel.",
+      responsibilities:["Own activation & retention experiments","Partner with data science on funnel analysis","Write specs for engineering"],
+      requirements:["Prior PM or APM experience","Comfort with SQL a plus","Strong written communication"],
+      benefits:["Performance bonus","Hybrid schedule","Health cover"],
+      score:{overall:41, skill:2, experience:3, alignment:3, preference:6, seniority:5},
+      fitStrong:["Location matches preference"],
+      fitGaps:[{label:"Product Sense — no demonstrated PM experience", severity:"major"},{label:"Career direction — engineering track, not product", severity:"major"}],
+      recommendedAction:"skip",
+      saved:false, applied:false,
+    },
+    {
+      id:"j5", title:"Backend Engineer, Payments", company:"Verilume", companyInit:"VL",
+      location:"Bengaluru, IN", workMode:"On-site", employmentType:"Full-time",
+      salary:"₹20L – ₹28L / yr", posted:"Today", industry:"Fintech",
+      skills:["Python","System Design","Docker","AWS"], experienceReq:"2–4 yrs",
+      description:"Verilume is building next-gen UPI infrastructure. This role sits in the core payments team.",
+      responsibilities:["Design fault-tolerant payment services","Lead incident response for payments infra","Mentor junior engineers"],
+      requirements:["2+ years backend at scale","Strong system design fundamentals","On-call comfort"],
+      benefits:["Top-of-market comp","ESOPs","Unlimited leave"],
+      score:{overall:73, skill:7, experience:5, alignment:9, preference:7, seniority:5},
+      fitStrong:["Career direction — strong Backend alignment","Python — direct match"],
+      fitGaps:[{label:"Experience — role wants 2-4 yrs, you have ~1", severity:"major"},{label:"System Design — thin evidence", severity:"moderate"}],
+      recommendedAction:"improve-resume",
+      saved:false, applied:false,
+    },
+    {
+      id:"j6", title:"Frontend Engineer", company:"Hearth Studio", companyInit:"HS",
+      location:"Remote (India)", workMode:"Remote", employmentType:"Contract",
+      salary:"₹9L – ₹12L / yr", posted:"4 days ago", industry:"Design Tools",
+      skills:["React","TypeScript","Figma"], experienceReq:"0–2 yrs",
+      description:"Hearth Studio makes a design-to-code tool used by 30k+ designers.",
+      responsibilities:["Build UI for the editor canvas","Collaborate directly with design","Ship weekly"],
+      requirements:["Strong React fundamentals","Eye for UI detail","Contract-to-hire path available"],
+      benefits:["Remote-first","Contract-to-hire","Flexible hours"],
+      score:{overall:68, skill:7, experience:6, alignment:5, preference:7, seniority:8},
+      fitStrong:["React — direct match","Remote preference matches"],
+      fitGaps:[{label:"Figma / design collaboration — no evidence", severity:"moderate"},{label:"Career direction — frontend-leaning vs backend goal", severity:"moderate"}],
+      recommendedAction:"investigate",
+      saved:false, applied:false,
+    },
+  ],
+
+  applications:[
+    {id:"a1", jobId:"j1", status:"Interview", dateApplied:"2026-07-28", source:"CareerZenith", notes:"Recruiter screen went well. Technical round scheduled for next week — brush up on distributed transactions.",
+      timeline:[{stage:"Saved", date:"2026-07-24"},{stage:"Applied", date:"2026-07-28"},{stage:"OA", date:"2026-08-02"},{stage:"Interview", date:"2026-08-09"}]},
+    {id:"a2", jobId:"j2", status:"OA", dateApplied:"2026-08-01", source:"Company site", notes:"OA link expires in 48h — 90 min, DSA + 1 system design question.",
+      timeline:[{stage:"Saved", date:"2026-07-30"},{stage:"Applied", date:"2026-08-01"},{stage:"OA", date:"2026-08-06"}]},
+    {id:"a3", jobId:"j5", status:"Applied", dateApplied:"2026-08-11", source:"CareerZenith", notes:"Applied via referral from community thread.",
+      timeline:[{stage:"Saved", date:"2026-08-10"},{stage:"Applied", date:"2026-08-11"}]},
+    {id:"a4", jobId:"j3", status:"Rejected", dateApplied:"2026-07-10", source:"LinkedIn", notes:"Rejected post-OA — likely the Kubernetes gap and location mismatch.",
+      timeline:[{stage:"Saved", date:"2026-07-08"},{stage:"Applied", date:"2026-07-10"},{stage:"OA", date:"2026-07-15"},{stage:"Rejected", date:"2026-07-22"}]},
+  ],
+
+  discussions:[
+    {
+      id:"d1", title:"Meridian Systems — Backend II full interview loop (Aug 2026)", category:"Interviews",
+      author:"Anonymous", anonymous:true, jobId:"j1", company:"Meridian Systems",
+      content:"Did the full loop last week — recruiter screen, OA (2 DSA + 1 SQL), then two technical rounds. First technical was pure DSA (graphs), second was a system design round on a simplified reconciliation queue. Panel was friendly but pushed hard on failure modes.",
+      tags:["Meridian Systems","Backend","System Design"], reactions:34, myReaction:false,
+      comments:[
+        {author:"Priya S.", anonymous:false, content:"Can confirm the SQL round exists — window functions came up for me.", when:"2 days ago"},
+        {author:"Anonymous", anonymous:true, content:"How long between OA and the first technical round for you?", when:"1 day ago"},
+      ],
+      aiSummary:{
+        exec:"This thread aggregates 6 reported experiences for Meridian's Backend Engineer II loop, all within the last 3 weeks.",
+        common:["Recruiter screen (20 min) → OA → 2 technical rounds is consistent across reports.","OA consistently includes a SQL component alongside DSA."],
+        insights:["System design round focuses on failure-mode reasoning over raw architecture breadth.","Candidates who named specific reconciliation/idempotency patterns were rated more favorably by 2 separate posters."],
+        consensus:"The loop is consistent across candidates — no major variation reported in structure.",
+        conflicting:["Timeline between OA and technical round ranges from 3 days to 2 weeks depending on poster — likely recruiter-dependent, not a signal on candidacy."],
+        caveats:"Small sample (6 reports). Treat specific question content as indicative, not guaranteed.",
+        actionable:["Review idempotency & failure-mode patterns before the design round.","Expect a SQL component in the OA — practice window functions."]
+      }
+    },
+    {
+      id:"d2", title:"Rejected after final round at a Series C fintech — what I'd do differently", category:"Rejections",
+      author:"Rohan K.", anonymous:false, tags:["Rejections","Career Advice"], reactions:58, myReaction:true,
+      content:"Made it to the final round (4 interviews deep) and got rejected. Feedback was vague — 'strong technically, wasn't a leadership fit for the level.' Sharing in case it helps someone else calibrate expectations for senior-titled roles as a 1YOE candidate.",
+      comments:[
+        {author:"Anonymous", anonymous:true, content:"This happened to me too — I think some companies title-inflate roles then walk it back at offer stage.", when:"6 hours ago"},
+      ],
+      aiSummary:{
+        exec:"A single detailed rejection account with 4 supporting comments describing similar 'final round, vague feedback' patterns.",
+        common:["Vague final-stage feedback citing 'level fit' rather than skill gaps is a recurring theme in the replies."],
+        insights:["Several commenters suggest asking recruiters directly about the target level before the loop starts."],
+        consensus:"No firm consensus — experiences vary by company.",
+        conflicting:["Some commenters had success negotiating a level-down offer instead of a rejection; others did not get that option."],
+        caveats:"This is one person's experience plus anecdotal replies — not a statistically representative sample.",
+        actionable:["Ask recruiters to confirm the target level explicitly before final rounds.","Request specific, written feedback where possible."]
+      }
+    },
+    {
+      id:"d3", title:"Northbeam Labs OA — question types (Aug 2026 batch)", category:"OAs",
+      author:"Anonymous", anonymous:true, jobId:"j2", company:"Northbeam Labs",
+      content:"90 minute OA: 1 medium DSA (tree traversal variant), 1 system design free-response, and a short TypeScript debugging snippet. No proctoring software, just a timed doc.",
+      tags:["Northbeam Labs","OA","Full-Stack"], reactions:21, myReaction:false,
+      comments:[],
+      aiSummary:{
+        exec:"Single detailed OA report for Northbeam Labs' Full-Stack role.",
+        common:["OA format: 1 DSA + 1 design free-response + 1 TypeScript debugging task."],
+        insights:["The TypeScript debugging component suggests real language proficiency matters more than LeetCode grinding for this role."],
+        consensus:"Only one report available — treat as a single data point.",
+        conflicting:[],
+        caveats:"Based on a single poster. Format may vary by batch or role level.",
+        actionable:["Review TypeScript fundamentals, not just algorithmic prep.","Practice explaining design decisions in writing, not just verbally."]
+      }
+    },
+    {
+      id:"d4", title:"How I structured my resume for a 1YOE → Backend II jump", category:"Resume",
+      author:"Priya S.", anonymous:false, tags:["Resume","Backend","Career Transitions"], reactions:76, myReaction:false,
+      content:"Led with 2 projects that mimicked production concerns (queues, retries) instead of just CRUD apps. Cut my internship bullet list from 6 lines to 3, kept only measurable impact. Happy to share structure if useful.",
+      comments:[
+        {author:"Anonymous", anonymous:true, content:"Did you use a specific template or build it yourself?", when:"3 days ago"},
+        {author:"Priya S.", anonymous:false, content:"Built it myself — CareerZenith's Technology track template is close to what I ended up with.", when:"3 days ago"},
+      ],
+      aiSummary:{
+        exec:"A resume-structuring account for junior-to-mid backend transitions, with 2 supporting comments.",
+        common:["Prioritizing projects with production-like concerns (queues, retries, idempotency) over basic CRUD apps is echoed by other posters in similar threads."],
+        insights:["Cutting internship bullets to only measurable-impact lines is a repeated suggestion across resume-focused discussions."],
+        consensus:"Broadly agreed upon — no conflicting advice reported in this thread.",
+        conflicting:[],
+        caveats:"Reflects opinions from a small number of contributors, not a formal study.",
+        actionable:["Lead resume projects with systems-oriented concerns, not just feature lists.","Trim internship bullets to 3 measurable lines."]
+      }
+    },
+    {
+      id:"d5", title:"Anyone else finding AWS 'nice to have' listings actually gatekeep at screen stage?", category:"Skills",
+      author:"Anonymous", anonymous:true, tags:["Skills","AWS","Career Advice"], reactions:19, myReaction:false,
+      content:"Seeing a pattern where 'AWS familiarity — nice to have' JDs still filter out resumes without it at the recruiter screen. Curious if others have seen this.",
+      comments:[],
+      aiSummary:{
+        exec:"A single open question about AWS being treated as a hard filter despite being listed as optional.",
+        common:["No corroborating reports yet — this thread currently has no comments."],
+        insights:["Insufficient data to identify a pattern yet."],
+        consensus:"Not enough responses to establish consensus.",
+        conflicting:[],
+        caveats:"Early-stage thread with no comments — treat the premise as unverified.",
+        actionable:["If applying to AWS-adjacent roles, consider adding a small demonstrable AWS project regardless of 'nice to have' phrasing."]
+      }
+    },
+  ],
+
+  resumes:[
+    {
+      id:"r1", name:"Master — Backend Focus", targetRole:"Backend Engineer", careerTrack:"Technology",
+      isDefault:true, atsScore:74, lastEdited:"2 days ago",
+      sections:["Professional Summary","Experience","Projects","Technical Skills","Education","Certifications"],
+      summary:"Computer Science graduate with backend-leaning internship experience in cloud services and a track record of shipping production-style projects involving queues, retries, and data pipelines.",
+      keywordCoverage:[{k:"Python", hit:true},{k:"SQL", hit:true},{k:"Docker", hit:true},{k:"AWS", hit:false},{k:"System Design", hit:false},{k:"REST APIs", hit:true}],
+      strengths:["Clear, quantified internship impact line","Two projects directly relevant to backend roles","Consistent reverse-chronological structure"],
+      weaknesses:["No explicit System Design evidence","AWS mentioned only in skills list, not demonstrated","Summary line is generic — could name target specialization"],
+    },
+    {
+      id:"r2", name:"Full-Stack Variant", targetRole:"Full-Stack Engineer", careerTrack:"Technology",
+      isDefault:false, atsScore:68, lastEdited:"9 days ago",
+      sections:["Professional Summary","Projects","Experience","Technical Skills","Education"],
+      summary:"Full-stack focused engineer with React and Node.js project experience, comfortable across the stack with a growing backend specialization.",
+      keywordCoverage:[{k:"React", hit:true},{k:"Node.js", hit:true},{k:"TypeScript", hit:false},{k:"SQL", hit:true},{k:"REST APIs", hit:true},{k:"AWS", hit:false}],
+      strengths:["Projects lead with UI + backend integration together","GitHub link present and active"],
+      weaknesses:["TypeScript not demonstrated despite being common in target JDs","Projects section slightly long — could trim to top 2"],
+    }
+  ],
+
+  notifications:[
+    {id:"n1", icon:"fa-bullseye", text:"New match: Backend Engineer, Payments at Verilume — 73% Opportunity Score", when:"1h ago", unread:true},
+    {id:"n2", icon:"fa-comments", text:"Priya S. replied to your comment in \"How I structured my resume…\"", when:"3h ago", unread:true},
+    {id:"n3", icon:"fa-file-lines", text:"Resume tip: add measurable AWS evidence to lift your Backend II match", when:"1d ago", unread:false},
+    {id:"n4", icon:"fa-coins", text:"You earned 40 Career Credits for a helpful OA experience post", when:"3d ago", unread:false},
+    {id:"n5", icon:"fa-briefcase", text:"Application update: Meridian Systems moved you to Interview stage", when:"6d ago", unread:false},
+  ],
+};
+
+const STATUS_FLOW = ["Saved","Applied","OA","Interview","Final Round","Offer"];
+const STATUS_COLOR = {Saved:"ink-400",Applied:"indigo",OA:"amber",Interview:"amber",
+  "Final Round":"green","Offer":"green",Rejected:"rose",Withdrawn:"ink-400"};
+
+/* ======================================================================
+   STATE
+   ====================================================================== */
+const state = {
+  route:"landing",
+  params:{},
+  jdText:"",
+  jdAnalyzed:false,
+  activeResumeId:"r1",
+  onboardStep:0,
+  onboardData:{track:"Technology", skills:[], interests:[]},
+};
+
+function jobById(id){ return DATA.jobs.find(j=>j.id===id); }
+function resumeById(id){ return DATA.resumes.find(r=>r.id===id); }
+
+/* ======================================================================
+   ROUTER
+   ====================================================================== */
+function navigate(route, params={}){
+  state.route = route; state.params = params;
+  window.scrollTo(0,0);
+  render();
+}
+window.navigate = navigate;
+
+function render(){
+  const app = document.getElementById('app');
+  const authed = !["landing","login","signup","onboarding"].includes(state.route);
+  if(!authed){
+    app.innerHTML = renderAuthless();
+  } else {
+    app.innerHTML = `
+      <div class="shell">
+        ${renderSidebar()}
+        <div class="main">
+          ${renderTopbar()}
+          <div class="content ${["jobs","resume-builder","applications"].includes(state.route)?'wide':''}">${renderScreen()}</div>
+        </div>
+      </div>
+      ${renderNotifDrawer()}
+      ${renderSearchModal()}
+      ${renderPaywallModal()}
+      ${renderAppModal()}
+    `;
+  }
+  wireGlobalEvents();
+}
+
+function renderAuthless(){
+  if(state.route==='landing') return screenLanding();
+  if(state.route==='login'||state.route==='signup') return screenAuth();
+  if(state.route==='onboarding') return screenOnboarding();
+  return screenLanding();
+}
+
+/* ======================================================================
+   TOAST
+   ====================================================================== */
+function toast(msg, icon="fa-circle-check"){
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className='toast';
+  el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${msg}</span>`;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 3200);
+}
+
+/* ======================================================================
+   SIDEBAR / TOPBAR
+   ====================================================================== */
+function navItem(route, icon, label){
+  const active = state.route===route || (state.route.startsWith(route) && route!=='dashboard');
+  return `<a href="#" class="nav-item ${active?'active':''}" data-nav="${route}"><i class="fa-solid ${icon}"></i>${label}</a>`;
+}
+
+function renderSidebar(){
+  return `
+  <aside class="sidebar">
+    <div class="brand"><div class="mark">CZ</div>CareerZenith</div>
+    <nav>
+      ${navItem('dashboard','fa-house','Home')}
+      ${navItem('jobs','fa-briefcase','Opportunities')}
+      ${navItem('community','fa-comments','Community')}
+      ${navItem('applications','fa-list-check','Applications')}
+      ${navItem('resume-builder','fa-file-lines','Resumes')}
+      ${navItem('profile','fa-id-card','Career Profile')}
+      <div class="nav-section-label">Growth</div>
+      ${navItem('credits','fa-coins','Credits &amp; Reputation')}
+      ${navItem('premium','fa-gem','Premium')}
+      <div class="nav-section-label">Workspace</div>
+      ${navItem('employer','fa-building','Employer Portal')}
+      ${navItem('admin','fa-shield-halved','Admin')}
+      ${navItem('settings','fa-gear','Settings')}
+    </nav>
+    <div class="foot">
+      <div class="credits-pill"><span><i class="fa-solid fa-coins" style="color:var(--gold-soft)"></i> Career Credits</span><span class="val mono">${DATA.credits.balance}</span></div>
+    </div>
+  </aside>`;
+}
+
+function renderTopbar(){
+  const unread = DATA.notifications.filter(n=>n.unread).length;
+  return `
+  <div class="topbar">
+    <button class="search-trigger" data-open="search"><i class="fa-solid fa-magnifying-glass"></i> Search jobs, discussions, skills, companies…</button>
+    <div class="spacer"></div>
+    ${!DATA.premium?`<button class="btn btn-gold btn-sm" data-nav="premium"><i class="fa-solid fa-gem"></i> Upgrade</button>`:`<span class="chip on-gold"><i class="fa-solid fa-gem"></i> Premium</span>`}
+    <button class="icon-btn" data-open="notif"><i class="fa-regular fa-bell"></i>${unread?'<span class="dot"></span>':''}</button>
+    <button class="icon-btn" data-nav="settings"><i class="fa-solid fa-gear"></i></button>
+    <button class="avatar" data-nav="profile">${DATA.user.initials}</button>
+  </div>`;
+}
+
+/* ======================================================================
+   SCORE RING (signature component)
+   ====================================================================== */
+function scoreRing(value, size="md"){
+  const r = size==='sm'?21:34; const c = 2*Math.PI*r;
+  const off = c - (value/100)*c;
+  const color = value>=75?'var(--green)':value>=50?'var(--gold)':'var(--rose)';
+  const vb = size==='sm'?52:84;
+  return `
+  <div class="score-ring ${size==='sm'?'sm':''}">
+    <svg width="${vb}" height="${vb}" viewBox="0 0 ${vb} ${vb}">
+      <circle class="track" cx="${vb/2}" cy="${vb/2}" r="${r}"></circle>
+      <circle class="fill" cx="${vb/2}" cy="${vb/2}" r="${r}" stroke="${color}" stroke-dasharray="${c}" stroke-dashoffset="${off}"></circle>
+    </svg>
+    <div class="num"><span class="n">${value}</span><span class="d">/100</span></div>
+  </div>`;
+}
+
+/* ======================================================================
+   SCREEN ROUTER
+   ====================================================================== */
+function renderScreen(){
+  switch(state.route){
+    case 'dashboard': return screenDashboard();
+    case 'jobs': return screenJobs();
+    case 'job-detail': return screenJobDetail();
+    case 'applications': return screenApplications();
+    case 'community': return screenCommunity();
+    case 'discussion': return screenDiscussion();
+    case 'resume-builder': return screenResumeBuilder();
+    case 'resume-analysis': return screenResumeAnalysis();
+    case 'jd-customize': return screenJDCustomize();
+    case 'profile': return screenProfile();
+    case 'premium': return screenPremium();
+    case 'credits': return screenCredits();
+    case 'settings': return screenSettings();
+    case 'employer': return screenStub('Employer Portal', 'fa-building', 'Post roles, review applicants, and track job performance. Full employer workspace ships in the next expansion phase — this is a preview of what recruiters at Meridian Systems or Northbeam Labs would see.', screenEmployerPreview());
+    case 'admin': return screenStub('Admin & Moderation', 'fa-shield-halved', 'Moderation queue, verification, and platform analytics for the CareerZenith trust & safety team.', screenAdminPreview());
+    default: return screenDashboard();
+  }
+}
+
+/* ======================================================================
+   LANDING
+   ====================================================================== */
+function screenLanding(){
+  return `
+  <div>
+    <div class="landing-nav" style="background:var(--ink-950); color:#fff;">
+      <div style="display:flex;align-items:center;gap:10px; font-family:var(--font-display); font-size:19px; font-weight:600;">
+        <div class="mark" style="width:28px;height:28px;border-radius:7px;background:linear-gradient(155deg,#8C5CF5,#48208F);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:15px;color:#fff;">CZ</div>
+        CareerZenith
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-ghost" style="color:#E6DBFF;" data-nav="login">Log in</button>
+        <button class="btn btn-gold" data-nav="onboarding">Get started</button>
+      </div>
+    </div>
+    <div class="landing-hero">
+      <div class="kicker">The career operating system</div>
+      <h1>Discover the right role. Prepare with proof, not guesswork. Return smarter every time.</h1>
+      <p>CareerZenith connects a discussion community, an intelligent job board, and career-specific resume tools into one loop — so every application makes your next one stronger.</p>
+      <div style="display:flex; gap:12px; margin-top:26px;">
+        <button class="btn btn-gold" data-nav="onboarding">Build my career profile <i class="fa-solid fa-arrow-right"></i></button>
+        <button class="btn btn-secondary" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.25);" data-nav="jobs">Browse opportunities</button>
+      </div>
+      <div class="flywheel">
+        ${["DISCOVER","DECIDE","APPLY","LEARN","IMPROVE","RETURN"].map((s,i,arr)=>`<div class="step"><span class="lbl">${s}</span></div>${i<arr.length-1?'<span class="arrow"><i class="fa-solid fa-arrow-right"></i></span>':''}`).join('')}
+      </div>
+    </div>
+
+    <div class="landing-section">
+      <span class="eyebrow">Three pillars, one system</span>
+      <h2 style="font-size:26px; margin-bottom:26px;">People come for opportunities. They stay for community. They grow through career tools.</h2>
+      <div class="grid grid-3">
+        <div class="pillar-card"><div class="num">01 — RETENTION</div><h3 style="font-size:18px;margin:10px 0 8px;">Discussion Community</h3><p class="muted small">Real interview loops, OA breakdowns, and rejection stories — anonymous where it matters, synthesized by AI where it helps.</p></div>
+        <div class="pillar-card"><div class="num">02 — ACQUISITION</div><h3 style="font-size:18px;margin:10px 0 8px;">Intelligent Job Board</h3><p class="muted small">Every listing carries an explainable Opportunity Score and Fit breakdown — not a mysterious percentage.</p></div>
+        <div class="pillar-card"><div class="num">03 — MONETIZATION</div><h3 style="font-size:18px;margin:10px 0 8px;">Career-Specific Resume Tools</h3><p class="muted small">Track-aware structure, JD-based customization, and honest ATS scoring that never encourages false claims.</p></div>
+      </div>
+    </div>
+
+    <div class="landing-section" style="background:var(--paper-raised); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+      <span class="eyebrow">Explainable, always</span>
+      <div class="grid grid-2" style="align-items:center;">
+        <div>
+          <h2 style="font-size:26px; margin-bottom:14px;">Opportunity Score answers "how strong is this for you." Opportunity Fit answers "why."</h2>
+          <p class="muted" style="margin-bottom:18px;">Every score breaks down into skill match, experience match, career alignment, preference match, and seniority — with the specific gaps named, never hidden.</p>
+          <button class="btn btn-primary" data-nav="jobs">See it on a live role <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+        <div class="card card-pad" style="display:flex; gap:18px; align-items:center;">
+          ${scoreRing(86)}
+          <div>
+            <div style="font-weight:700; font-family:var(--font-display); font-size:16px;">Backend Engineer II</div>
+            <div class="muted small" style="margin-bottom:8px;">Meridian Systems</div>
+            <div class="chip on-green">9/10 Skill Match</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="landing-section" style="text-align:center;">
+      <h2 style="font-size:26px;">Ready to build your Career Profile?</h2>
+      <p class="muted" style="margin:10px 0 22px;">Takes under four minutes. Nothing unnecessary asked upfront.</p>
+      <button class="btn btn-gold" data-nav="onboarding">Get started free</button>
+    </div>
+  </div>`;
+}
+
+/* ======================================================================
+   AUTH
+   ====================================================================== */
+function screenAuth(){
+  const signup = state.route==='signup';
+  return `
+  <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--paper);">
+    <div class="card card-pad" style="width:380px;">
+      <div style="display:flex;align-items:center;gap:9px; margin-bottom:22px;">
+        <div class="mark" style="width:26px;height:26px;border-radius:7px;background:linear-gradient(155deg,#8C5CF5,#48208F);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:14px;color:#fff;">CZ</div>
+        <span style="font-family:var(--font-display); font-weight:600; font-size:16px;">CareerZenith</span>
+      </div>
+      <h2 style="font-size:20px; margin-bottom:4px;">${signup?'Create your account':'Welcome back'}</h2>
+      <p class="muted small" style="margin-bottom:20px;">${signup?'Start building your Career Profile.':'Log in to continue your career loop.'}</p>
+      <div class="field"><label class="field-label">Email</label><input class="input" placeholder="you@example.com" value="aarav.mehta@vitstudent.ac.in"></div>
+      <div class="field"><label class="field-label">Password</label><input class="input" type="password" value="••••••••••"></div>
+      <button class="btn btn-primary btn-block" data-action="do-login">${signup?'Create account':'Log in'} <i class="fa-solid fa-arrow-right"></i></button>
+      <div class="small muted" style="text-align:center; margin-top:14px;">
+        ${signup?'Already have an account? ':'New to CareerZenith? '}
+        <a href="#" data-nav="${signup?'login':'signup'}" style="color:var(--indigo); font-weight:600;">${signup?'Log in':'Sign up'}</a>
+      </div>
+      <div style="text-align:center; margin-top:10px;"><a href="#" data-nav="landing" class="small muted">← Back to landing</a></div>
+    </div>
+  </div>`;
+}
+
+/* ======================================================================
+   ONBOARDING
+   ====================================================================== */
+const ONBOARD_STEPS = ["Welcome","Career track","Education","Experience","Skills","Career interests","Preferences","Complete"];
+function screenOnboarding(){
+  const step = state.onboardStep;
+  const pct = Math.round((step/(ONBOARD_STEPS.length-1))*100);
+  let body='';
+  if(step===0){
+    body = `<h2 style="font-size:24px;margin-bottom:8px;">Let's build your Career Profile</h2>
+    <p class="muted" style="margin-bottom:22px;">A few short steps — we only ask what actually improves your matches. You can edit everything later.</p>
+    <div class="card card-pad" style="background:var(--paper-sunk); border:none;">
+      <div class="small muted">This constructs your profile progressively:</div>
+      <div class="chip-row" style="margin-top:10px;">
+        <span class="chip">Career track</span><span class="chip">Education</span><span class="chip">Experience</span><span class="chip">Skills</span><span class="chip">Interests</span><span class="chip">Preferences</span>
+      </div>
+    </div>`;
+  } else if(step===1){
+    body = `<h2 style="font-size:22px;margin-bottom:16px;">What's your career track?</h2>
+    <div class="grid grid-2">
+      ${["Technology","Management / Business"].map(t=>`
+      <button class="card card-pad" data-action="pick-track" data-val="${t}" style="text-align:left; border-color:${state.onboardData.track===t?'var(--indigo)':'var(--line)'}; ${state.onboardData.track===t?'box-shadow:0 0 0 2px var(--indigo-soft);':''}">
+        <i class="fa-solid ${t==='Technology'?'fa-code':'fa-briefcase'}" style="color:var(--indigo); font-size:18px;"></i>
+        <h3 style="font-size:15px; margin-top:10px;">${t}</h3>
+        <p class="muted small" style="margin-top:4px;">${t==='Technology'?'Projects, technical skills, GitHub, certifications':'Experience, leadership, measurable impact'}</p>
+      </button>`).join('')}
+    </div>`;
+  } else if(step===2){
+    body = `<h2 style="font-size:22px;margin-bottom:16px;">Education</h2>
+    <div class="field"><label class="field-label">Degree & institution</label><input class="input" value="${DATA.user.education}"></div>
+    <div class="field"><label class="field-label">Graduation year</label><input class="input" value="2026"></div>`;
+  } else if(step===3){
+    body = `<h2 style="font-size:22px;margin-bottom:16px;">Experience</h2>
+    <div class="field"><label class="field-label">Most recent role</label><input class="input" value="SDE Intern, Nimbus Cloud"></div>
+    <div class="field"><label class="field-label">Duration</label><input class="input" value="6 months"></div>`;
+  } else if(step===4){
+    body = `<h2 style="font-size:22px;margin-bottom:8px;">Skills</h2>
+    <p class="muted small" style="margin-bottom:14px;">Select what you can currently demonstrate — CareerZenith will flag gaps against roles you view.</p>
+    <div class="chip-row">
+      ${SKILL_LIB.map(s=>`<button class="chip ${DATA.user.skills.includes(s)?'active':''}" data-action="toggle-skill" data-val="${s}">${s}</button>`).join('')}
+    </div>`;
+  } else if(step===5){
+    body = `<h2 style="font-size:22px;margin-bottom:16px;">Career goal</h2>
+    <div class="field"><label class="field-label">In one sentence, what are you aiming for?</label><textarea class="input" rows="3">${DATA.user.careerGoal}</textarea></div>`;
+  } else if(step===6){
+    body = `<h2 style="font-size:22px;margin-bottom:16px;">Preferred roles & locations</h2>
+    <div class="field"><label class="field-label">Preferred roles</label><div class="chip-row">${DATA.user.preferredRoles.map(r=>`<span class="chip active">${r}</span>`).join('')}</div></div>
+    <div class="field"><label class="field-label">Preferred locations</label><div class="chip-row">${DATA.user.preferredLocations.map(r=>`<span class="chip active">${r}</span>`).join('')}</div></div>`;
+  } else {
+    body = `<div style="text-align:center; padding:20px 0;">
+      <i class="fa-solid fa-circle-check" style="font-size:40px; color:var(--green);"></i>
+      <h2 style="font-size:22px; margin:16px 0 6px;">Profile ${DATA.user.profileCompleteness}% complete</h2>
+      <p class="muted">You can keep improving it from Career Profile any time — a more complete profile sharpens every Opportunity Score.</p>
+    </div>`;
+  }
+  return `
+  <div style="min-height:100vh; background:var(--paper); display:flex; align-items:center; justify-content:center; padding:24px;">
+    <div class="card card-pad" style="width:520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span class="small muted mono">Step ${step+1} of ${ONBOARD_STEPS.length}</span>
+        <span class="small muted">${pct}%</span>
+      </div>
+      <div class="bar" style="margin-bottom:26px;"><div class="fill" style="width:${pct}%; background:var(--gold);"></div></div>
+      ${body}
+      <div style="display:flex; justify-content:space-between; margin-top:26px;">
+        <button class="btn btn-ghost" data-action="onboard-back" ${step===0?'style="visibility:hidden;"':''}>← Back</button>
+        <button class="btn btn-primary" data-action="${step===ONBOARD_STEPS.length-1?'onboard-finish':'onboard-next'}">${step===ONBOARD_STEPS.length-1?'Go to my dashboard':'Continue'} <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ======================================================================
+   DASHBOARD
+   ====================================================================== */
+function screenDashboard(){
+  const recommended = DATA.jobs.filter(j=>!j.applied).sort((a,b)=>b.score.overall-a.score.overall).slice(0,3);
+  const activeApps = DATA.applications.filter(a=>!['Rejected','Withdrawn'].includes(a.status));
+  const trending = DATA.discussions.slice(0,3);
+  const defaultResume = DATA.resumes.find(r=>r.isDefault);
+
+  return `
+  <div class="page-head">
+    <div><span class="eyebrow">Career command center</span><h1>Good to see you, ${DATA.user.name.split(' ')[0]}.</h1><p class="sub">${DATA.user.careerGoal}</p></div>
+    <button class="btn btn-secondary" data-nav="profile"><i class="fa-solid fa-id-card"></i> View Career Profile</button>
+  </div>
+
+  <div class="card card-pad" style="margin-bottom:18px; background:var(--ink-950); color:#fff; display:flex; align-items:center; gap:16px;">
+    <i class="fa-solid fa-compass" style="font-size:20px; color:var(--gold-soft);"></i>
+    <div style="flex:1;">
+      <div style="font-weight:700; font-size:14.5px;">Recommended next action</div>
+      <div class="small" style="color:#E4D9FF; margin-top:2px;">Add measurable AWS evidence to your resume — it's the single gap blocking 3 of your top matches from a 90+ Opportunity Score.</div>
+    </div>
+    <button class="btn btn-gold btn-sm" data-nav="resume-analysis">Improve resume</button>
+  </div>
+
+  <div class="grid grid-dash">
+    <div style="display:flex; flex-direction:column; gap:18px;">
+      <div class="card card-pad">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h3 style="font-size:16px;">Recommended opportunities</h3>
+          <a href="#" data-nav="jobs" class="small" style="color:var(--indigo); font-weight:600;">View all →</a>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          ${recommended.map(j=>jobRow(j)).join('')}
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h3 style="font-size:16px;">Active applications</h3>
+          <a href="#" data-nav="applications" class="small" style="color:var(--indigo); font-weight:600;">Open tracker →</a>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:0;">
+          ${activeApps.map(a=>appRow(a)).join('')}
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h3 style="font-size:16px;">Trending in Community</h3>
+          <a href="#" data-nav="community" class="small" style="color:var(--indigo); font-weight:600;">Browse community →</a>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:2px;">
+          ${trending.map(d=>discussionRowCompact(d)).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:18px;">
+      <div class="card card-pad">
+        <h3 style="font-size:15px; margin-bottom:14px;">Career snapshot</h3>
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+          ${scoreRing(DATA.user.profileCompleteness,'sm')}
+          <div><div style="font-weight:700;">${DATA.user.profileCompleteness}% complete</div><div class="small muted">Career Profile</div></div>
+        </div>
+        <div class="small" style="margin-bottom:6px;"><b>Track:</b> ${DATA.user.careerTrack}</div>
+        <div class="small" style="margin-bottom:6px;"><b>Goal:</b> ${DATA.user.careerGoal}</div>
+        <div class="small" style="margin-bottom:10px;"><b>Skills:</b> ${DATA.user.skills.length} listed</div>
+        <button class="btn btn-secondary btn-sm btn-block" data-nav="profile">Complete profile</button>
+      </div>
+
+      <div class="card card-pad">
+        <h3 style="font-size:15px; margin-bottom:12px;">Resume health</h3>
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:10px;">
+          ${scoreRing(defaultResume.atsScore,'sm')}
+          <div><div style="font-weight:700;">${defaultResume.atsScore}/100 ATS score</div><div class="small muted">${defaultResume.name}</div></div>
+        </div>
+        <div class="chip on-amber small" style="margin-bottom:12px;"><i class="fa-solid fa-triangle-exclamation"></i> 2 keyword gaps found</div>
+        <button class="btn btn-secondary btn-sm btn-block" data-nav="resume-analysis">View analysis</button>
+      </div>
+
+      <div class="card card-pad">
+        <h3 style="font-size:15px; margin-bottom:12px;">Community & credits</h3>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span class="small muted">Reputation</span><span class="small" style="font-weight:700;">${DATA.reputation.score} · ${DATA.reputation.tier}</span></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px;"><span class="small muted">Career Credits</span><span class="small mono" style="font-weight:700; color:var(--gold-dark);">${DATA.credits.balance}</span></div>
+        <button class="btn btn-secondary btn-sm btn-block" data-nav="credits">View reputation</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function jobRow(j){
+  return `
+  <div class="job-row" data-nav="job-detail" data-id="${j.id}" style="display:flex; align-items:center; gap:12px; padding:10px; border:1px solid var(--line); border-radius:9px; cursor:pointer;">
+    <div class="avatar-sq">${j.companyInit}</div>
+    <div style="flex:1; min-width:0;">
+      <div style="font-weight:600; font-size:13.5px;">${j.title}</div>
+      <div class="small muted">${j.company} · ${j.location} · ${j.salary}</div>
+    </div>
+    ${scoreRing(j.score.overall,'sm')}
+  </div>`;
+}
+
+function appRow(a){
+  const j = jobById(a.jobId);
+  const color = STATUS_COLOR[a.status];
+  return `
+  <div data-nav="applications" style="display:flex; align-items:center; gap:12px; padding:10px 4px; border-bottom:1px solid var(--line-soft); cursor:pointer;">
+    <div class="avatar-sq">${j.companyInit}</div>
+    <div style="flex:1;"><div style="font-weight:600; font-size:13.5px;">${j.title}</div><div class="small muted">${j.company}</div></div>
+    <span class="chip" style="background:var(--${color}-soft, var(--paper-sunk)); color:var(--${color}, var(--ink-600));">${a.status}</span>
+  </div>`;
+}
+
+function discussionRowCompact(d){
+  return `
+  <div data-nav="discussion" data-id="${d.id}" style="display:flex; align-items:center; gap:12px; padding:9px 4px; border-bottom:1px solid var(--line-soft); cursor:pointer;">
+    <i class="fa-solid ${d.anonymous?'fa-user-secret':'fa-user'}" style="color:var(--ink-300); width:16px; text-align:center;"></i>
+    <div style="flex:1; min-width:0;"><div style="font-weight:600; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${d.title}</div><div class="small muted">${d.category} · ${d.reactions} reactions</div></div>
+  </div>`;
+}
+
+/* ======================================================================
+   JOB BOARD
+   ====================================================================== */
+function screenJobs(){
+  const q = (state.params.q||'').toLowerCase();
+  let list = DATA.jobs;
+  if(q) list = list.filter(j=>(j.title+j.company+j.skills.join(' ')).toLowerCase().includes(q));
+  if(state.params.filter==='saved') list = list.filter(j=>j.saved);
+  return `
+  <div class="page-head">
+    <div><span class="eyebrow">Opportunities</span><h1>Job board</h1><p class="sub">Personalized matches based on your Career Profile — ${DATA.user.careerTrack} track, ${DATA.user.preferredLocations[0]}.</p></div>
+  </div>
+  <div style="display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap;">
+    <input class="input" style="max-width:280px;" placeholder="Search title, company, skill…" value="${state.params.q||''}" data-action="job-search">
+    <select class="input" style="max-width:160px;" data-action="job-sort"><option>Best match</option><option>Newest</option><option>Salary: High to low</option></select>
+    <div class="spacer"></div>
+    <button class="chip ${!state.params.filter?'active':''}" data-nav="jobs" data-filter="">All (${DATA.jobs.length})</button>
+    <button class="chip ${state.params.filter==='saved'?'active':''}" data-nav="jobs" data-filter="saved">Saved (${DATA.jobs.filter(j=>j.saved).length})</button>
+  </div>
+  <div style="display:flex; gap:20px; align-items:flex-start;">
+    <div style="width:220px; flex-shrink:0;" class="card card-pad">
+      <h4 style="font-size:13px; margin-bottom:10px;">Filters</h4>
+      <div class="field"><label class="field-label">Work mode</label>
+        <div class="chip-row">${["Remote","Hybrid","On-site"].map(m=>`<span class="chip small">${m}</span>`).join('')}</div>
+      </div>
+      <div class="field"><label class="field-label">Experience</label>
+        <div class="chip-row">${["0-2 yrs","1-3 yrs","2-4 yrs"].map(m=>`<span class="chip small">${m}</span>`).join('')}</div>
+      </div>
+      <div class="field"><label class="field-label">Employment type</label>
+        <div class="chip-row">${["Full-time","Contract"].map(m=>`<span class="chip small">${m}</span>`).join('')}</div>
+      </div>
+      <p class="small muted">Filters are illustrative in this prototype — search box is fully live.</p>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; gap:12px;">
+      ${list.length? list.sort((a,b)=>b.score.overall-a.score.overall).map(j=>jobCard(j)).join('') : `<div class="empty-state card"><i class="fa-solid fa-magnifying-glass"></i><h4>No matching opportunities</h4><p class="small">Try a different search term or clear filters.</p></div>`}
+    </div>
+  </div>`;
+}
+
+function jobCard(j){
+  return `
+  <div class="card card-pad" style="display:flex; gap:16px; align-items:flex-start;">
+    <div class="avatar-sq" style="width:44px;height:44px;font-size:14px;">${j.companyInit}</div>
+    <div style="flex:1; min-width:0; cursor:pointer;" data-nav="job-detail" data-id="${j.id}">
+      <div style="display:flex; justify-content:space-between; gap:10px;">
+        <div>
+          <div style="font-weight:700; font-size:15px; font-family:var(--font-display);">${j.title}</div>
+          <div class="small muted">${j.company} · ${j.location} · ${j.workMode} · posted ${j.posted}</div>
+        </div>
+        ${j.applied?'<span class="chip on-green">Applied</span>':''}
+      </div>
+      <div class="chip-row" style="margin:10px 0;">${j.skills.slice(0,4).map(s=>`<span class="chip small">${s}</span>`).join('')}</div>
+      <div style="display:flex; gap:16px; font-size:12.5px;" class="muted">
+        <span><i class="fa-solid fa-sack-dollar"></i> ${j.salary}</span>
+        <span><i class="fa-solid fa-layer-group"></i> ${j.experienceReq}</span>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      ${scoreRing(j.score.overall,'sm')}
+      <button class="btn-ghost small" data-action="toggle-save" data-id="${j.id}" title="Save"><i class="fa-${j.saved?'solid':'regular'} fa-bookmark" style="color:${j.saved?'var(--gold-dark)':'var(--ink-300)'};"></i></button>
+    </div>
+  </div>`;
+}
+
+/* ======================================================================
+   JOB DETAIL
+   ====================================================================== */
+function screenJobDetail(){
+  const j = jobById(state.params.id) || DATA.jobs[0];
+  const tab = state.params.tab || 'overview';
+  const disc = DATA.discussions.filter(d=>d.jobId===j.id);
+  return `
+  <a href="#" data-nav="jobs" class="small muted" style="display:inline-flex; align-items:center; gap:6px; margin-bottom:14px;"><i class="fa-solid fa-arrow-left"></i> Back to job board</a>
+  <div class="card card-pad" style="display:flex; gap:18px; align-items:flex-start; margin-bottom:18px;">
+    <div class="avatar-sq" style="width:52px;height:52px;font-size:16px;">${j.companyInit}</div>
+    <div style="flex:1;">
+      <h1 style="font-size:22px;">${j.title}</h1>
+      <div class="muted small" style="margin:4px 0 10px;">${j.company} · ${j.location} · ${j.workMode} · ${j.employmentType} · posted ${j.posted}</div>
+      <div class="chip-row">${j.skills.map(s=>`<span class="chip">${s}</span>`).join('')}</div>
+    </div>
+    <div style="text-align:right; display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
+      <div style="font-weight:700; font-family:var(--font-mono); font-size:15px;">${j.salary}</div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-ghost" data-action="toggle-save" data-id="${j.id}"><i class="fa-${j.saved?'solid':'regular'} fa-bookmark" style="color:${j.saved?'var(--gold-dark)':'var(--ink-400)'};"></i></button>
+        ${j.applied?`<button class="btn btn-secondary" disabled><i class="fa-solid fa-check"></i> Applied</button>`:`<button class="btn btn-primary" data-action="open-apply" data-id="${j.id}">Apply externally <i class="fa-solid fa-arrow-up-right-from-square"></i></button>`}
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-row">
+    ${tabBtn('overview','Overview',j.id)}
+    ${tabBtn('score','Opportunity Score',j.id)}
+    ${tabBtn('fit','Opportunity Fit',j.id)}
+    ${tabBtn('discussion',`Discussion (${disc.length})`,j.id)}
+  </div>
+
+  ${tab==='overview'?jobOverview(j):''}
+  ${tab==='score'?jobScoreTab(j):''}
+  ${tab==='fit'?jobFitTab(j):''}
+  ${tab==='discussion'?jobDiscussionTab(j,disc):''}
+  `;
+}
+function tabBtn(key,label,id){
+  const active = (state.params.tab||'overview')===key;
+  return `<button class="tab-btn ${active?'active':''}" data-nav="job-detail" data-id="${id}" data-tab="${key}">${label}</button>`;
+}
+
+function jobOverview(j){
+  return `
+  <div class="grid grid-2">
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card card-pad"><h3 style="font-size:15px; margin-bottom:8px;">About the role</h3><p class="small">${j.description}</p></div>
+      <div class="card card-pad"><h3 style="font-size:15px; margin-bottom:10px;">Responsibilities</h3><ul style="padding-left:18px; display:flex; flex-direction:column; gap:6px;">${j.responsibilities.map(r=>`<li class="small">${r}</li>`).join('')}</ul></div>
+      <div class="card card-pad"><h3 style="font-size:15px; margin-bottom:10px;">Requirements</h3><ul style="padding-left:18px; display:flex; flex-direction:column; gap:6px;">${j.requirements.map(r=>`<li class="small">${r}</li>`).join('')}</ul></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card card-pad"><h3 style="font-size:15px; margin-bottom:10px;">Benefits</h3><div class="chip-row">${j.benefits.map(b=>`<span class="chip on-green small">${b}</span>`).join('')}</div></div>
+      <div class="card card-pad"><h3 style="font-size:15px; margin-bottom:10px;">Company</h3><div class="small">${j.company} operates in <b>${j.industry}</b>. Community coverage: <a href="#" data-nav="community" data-cat="Companies" style="color:var(--indigo); font-weight:600;">view discussions →</a></div></div>
+      <div class="card card-pad" style="background:var(--indigo-soft); border:none;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          ${scoreRing(j.score.overall,'sm')}
+          <div><div style="font-weight:700; font-size:13.5px;">Opportunity Score: ${j.score.overall}/100</div><div class="small" style="color:var(--indigo-dark);">See the full breakdown →</div></div>
+        </div>
+        <button class="btn btn-primary btn-sm btn-block" style="margin-top:12px;" data-nav="job-detail" data-id="${j.id}" data-tab="score">View Opportunity Score</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function jobScoreTab(j){
+  const dims = [
+    {l:"Skill Match", v:j.score.skill, note:"How well your listed skills cover required skills."},
+    {l:"Experience Match", v:j.score.experience, note:"Years and depth of experience vs. what's required."},
+    {l:"Career Alignment", v:j.score.alignment, note:"How well this role matches your stated career goal."},
+    {l:"Preference Match", v:j.score.preference, note:"Location, work mode, and employment type fit."},
+    {l:"Seniority Alignment", v:j.score.seniority, note:"Whether the role's level matches your current stage."},
+  ];
+  return `
+  <div class="grid grid-2">
+    <div class="card card-pad" style="text-align:center;">
+      ${scoreRing(j.score.overall)}
+      <h3 style="font-size:17px; margin-top:14px;">Opportunity Score</h3>
+      <p class="small muted">How strong is this opportunity for you — explained, not mysterious.</p>
+    </div>
+    <div class="card card-pad">
+      <h3 style="font-size:15px; margin-bottom:14px;">Score breakdown</h3>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        ${dims.map(d=>`
+        <div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span class="small" style="font-weight:600;">${d.l}</span><span class="small mono" style="font-weight:700;">${d.v}/10</span></div>
+          <div class="bar"><div class="fill" style="width:${d.v*10}%; background:${d.v>=7?'var(--green)':d.v>=5?'var(--gold)':'var(--rose)'};"></div></div>
+          <div class="small muted" style="margin-top:3px;">${d.note}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function jobFitTab(j){
+  return `
+  <div class="grid grid-2">
+    <div class="card card-pad">
+      <h3 style="font-size:15px; margin-bottom:4px; color:var(--green);"><i class="fa-solid fa-circle-check"></i> Strong match</h3>
+      <p class="small muted" style="margin-bottom:12px;">Why this could work for you.</p>
+      <ul style="display:flex; flex-direction:column; gap:8px;">
+        ${j.fitStrong.map(s=>`<li class="small" style="padding-left:18px; position:relative;"><i class="fa-solid fa-check" style="position:absolute; left:0; top:3px; color:var(--green); font-size:11px;"></i>${s}</li>`).join('')}
+      </ul>
+    </div>
+    <div class="card card-pad">
+      <h3 style="font-size:15px; margin-bottom:4px; color:var(--rose);"><i class="fa-solid fa-triangle-exclamation"></i> Potential mismatch</h3>
+      <p class="small muted" style="margin-bottom:12px;">Named gaps — not hidden behind the score.</p>
+      <ul style="display:flex; flex-direction:column; gap:8px;">
+        ${j.fitGaps.map(g=>`<li class="small" style="padding-left:18px; position:relative;"><i class="fa-solid fa-minus" style="position:absolute; left:0; top:3px; color:var(--rose); font-size:11px;"></i>${g.label} <span class="chip on-${g.severity==='major'?'rose':'amber'} small" style="margin-left:4px;">${g.severity}</span></li>`).join('')}
+      </ul>
+    </div>
+  </div>
+  <div class="card card-pad" style="margin-top:16px; background:var(--ink-950); color:#fff; display:flex; align-items:center; gap:16px;">
+    <i class="fa-solid fa-lightbulb" style="color:var(--gold-soft); font-size:18px;"></i>
+    <div style="flex:1;"><div style="font-weight:700; font-size:13.5px;">Recommended action</div><div class="small" style="color:#E4D9FF;">${fitActionCopy(j.recommendedAction)}</div></div>
+    ${fitActionButton(j)}
+  </div>`;
+}
+function fitActionCopy(a){
+  return {
+    apply:"Your fit is strong enough to apply now — don't over-optimize before submitting.",
+    "improve-resume":"Add concrete evidence for the gaps above before applying — it will materially change how you're evaluated.",
+    investigate:"Worth a closer look — check community discussions for how this company evaluates candidates like you.",
+    skip:"This is a significant stretch on career alignment. Consider it only if the mission strongly pulls you.",
+  }[a];
+}
+function fitActionButton(j){
+  return {
+    apply:`<button class="btn btn-gold btn-sm" data-action="open-apply" data-id="${j.id}">Apply now</button>`,
+    "improve-resume":`<button class="btn btn-gold btn-sm" data-nav="resume-analysis">Improve resume</button>`,
+    investigate:`<button class="btn btn-gold btn-sm" data-nav="job-detail" data-id="${j.id}" data-tab="discussion">See discussions</button>`,
+    skip:`<button class="btn btn-secondary btn-sm" data-nav="jobs">Browse other roles</button>`,
+  }[j.recommendedAction];
+}
+
+function jobDiscussionTab(j, disc){
+  return `
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+    <h3 style="font-size:15px;">Applicant discussions for ${j.company}</h3>
+    <button class="btn btn-secondary btn-sm" data-open="create-discussion" data-jobid="${j.id}"><i class="fa-solid fa-plus"></i> Share your experience</button>
+  </div>
+  ${disc.length? disc.map(d=>discussionCard(d)).join('') : `<div class="empty-state card"><i class="fa-solid fa-comments"></i><h4>No discussions yet for this role</h4><p class="small">Be the first to share an interview or OA experience.</p></div>`}
+  `;
+}
+
+/* ======================================================================
+   APPLICATIONS
+   ====================================================================== */
+function screenApplications(){
+  const cols = [...STATUS_FLOW, "Rejected"];
+  return `
+  <div class="page-head">
+    <div><span class="eyebrow">Applications</span><h1>Application tracker</h1><p class="sub">You don't need to apply through CareerZenith — just record what happens after.</p></div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-secondary" data-action="export-apps"><i class="fa-solid fa-file-export"></i> Export to Excel</button>
+      <button class="btn btn-primary" data-open="log-application"><i class="fa-solid fa-plus"></i> Log application</button>
+    </div>
+  </div>
+
+  <div class="grid grid-3" style="margin-bottom:20px;">
+    <div class="card card-pad"><div class="small muted">Active applications</div><div style="font-size:24px; font-weight:700; font-family:var(--font-display);">${DATA.applications.filter(a=>!['Rejected','Withdrawn'].includes(a.status)).length}</div></div>
+    <div class="card card-pad"><div class="small muted">Interview rate</div><div style="font-size:24px; font-weight:700; font-family:var(--font-display);">50%</div></div>
+    <div class="card card-pad"><div class="small muted">Avg. days to first response</div><div style="font-size:24px; font-weight:700; font-family:var(--font-display);">4.2</div></div>
+  </div>
+
+  <div style="display:flex; gap:14px; overflow-x:auto; padding-bottom:10px;">
+    ${cols.map(c=>{
+      const items = DATA.applications.filter(a=>a.status===c);
+      const color = STATUS_COLOR[c];
+      return `
+      <div style="min-width:230px; flex:1;">
+        <div style="display:flex; align-items:center; gap:7px; margin-bottom:10px;">
+          <span class="badge-dot" style="background:var(--${color});"></span>
+          <span class="small" style="font-weight:700;">${c}</span><span class="small muted">${items.length}</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          ${items.map(a=>appCard(a)).join('') || `<div class="small muted" style="padding:16px; border:1px dashed var(--line); border-radius:9px; text-align:center;">Empty</div>`}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+function appCard(a){
+  const j = jobById(a.jobId);
+  return `
+  <div class="card card-pad" style="cursor:pointer;" data-open="app-detail" data-id="${a.id}">
+    <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
+      <div class="avatar-sq" style="width:30px;height:30px;font-size:11px;">${j.companyInit}</div>
+      <div style="min-width:0;"><div style="font-weight:600; font-size:12.5px;">${j.title}</div><div class="small muted">${j.company}</div></div>
+    </div>
+    <div class="small muted">Applied ${a.dateApplied}</div>
+  </div>`;
+}
+
+/* ======================================================================
+   COMMUNITY
+   ====================================================================== */
+const CATEGORIES = ["Interviews","OAs","Rejections","Internships","Placements","Resume","Skills","Companies","Career Advice","Career Transitions"];
+function screenCommunity(){
+  const cat = state.params.cat || 'All';
+  let list = DATA.discussions;
+  if(cat!=='All') list = list.filter(d=>d.category===cat);
+  return `
+  <div class="page-head">
+    <div><span class="eyebrow">Community</span><h1>Discussions</h1><p class="sub">Real experiences — interview loops, OAs, rejections, and career advice.</p></div>
+    <button class="btn btn-primary" data-open="create-discussion"><i class="fa-solid fa-plus"></i> Start a discussion</button>
+  </div>
+  <div class="chip-row" style="margin-bottom:20px;">
+    <button class="chip ${cat==='All'?'active':''}" data-nav="community" data-cat="All">All</button>
+    ${CATEGORIES.map(c=>`<button class="chip ${cat===c?'active':''}" data-nav="community" data-cat="${c}">${c}</button>`).join('')}
+  </div>
+  <div style="display:flex; flex-direction:column; gap:12px;">
+    ${list.length? list.map(d=>discussionCard(d)).join('') : `<div class="empty-state card"><i class="fa-solid fa-comments"></i><h4>No discussions in this category yet</h4></div>`}
+  </div>`;
+}
+function discussionCard(d){
+  return `
+  <div class="card card-pad" style="cursor:pointer;" data-nav="discussion" data-id="${d.id}">
+    <div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:6px;">
+      <span class="chip small">${d.category}</span>
+      ${d.jobId?`<span class="small muted">${DATA.jobs.find(j=>j.id===d.jobId).company}</span>`:''}
+    </div>
+    <h3 style="font-size:15.5px; margin-bottom:6px;">${d.title}</h3>
+    <p class="small muted" style="margin-bottom:10px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${d.content}</p>
+    <div style="display:flex; align-items:center; gap:16px;" class="small muted">
+      <span><i class="fa-solid ${d.anonymous?'fa-user-secret':'fa-user'}"></i> ${d.anonymous?'Anonymous':d.author}</span>
+      <span><i class="fa-solid fa-heart"></i> ${d.reactions}</span>
+      <span><i class="fa-solid fa-comment"></i> ${d.comments.length}</span>
+      <span><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--gold-dark);"></i> AI Summary</span>
+    </div>
+  </div>`;
+}
+
+function screenDiscussion(){
+  const d = DATA.discussions.find(x=>x.id===state.params.id) || DATA.discussions[0];
+  return `
+  <a href="#" data-nav="community" class="small muted" style="display:inline-flex; align-items:center; gap:6px; margin-bottom:14px;"><i class="fa-solid fa-arrow-left"></i> Back to community</a>
+  <div class="grid grid-2">
+    <div>
+      <div class="card card-pad" style="margin-bottom:16px;">
+        <div class="chip-row" style="margin-bottom:10px;"><span class="chip on-gold small">${d.category}</span>${d.tags.map(t=>`<span class="chip small">${t}</span>`).join('')}</div>
+        <h1 style="font-size:20px; margin-bottom:8px;">${d.title}</h1>
+        <div class="small muted" style="margin-bottom:14px; display:flex; align-items:center; gap:6px;">
+          <i class="fa-solid ${d.anonymous?'fa-user-secret':'fa-user'}"></i> ${d.anonymous?'Posted anonymously':d.author} · ${d.anonymous?`<span style="color:var(--indigo);">identity protected</span>`:''}
+        </div>
+        <p style="font-size:13.5px; line-height:1.7;">${d.content}</p>
+        <div style="display:flex; gap:10px; margin-top:16px;">
+          <button class="btn ${d.myReaction?'btn-primary':'btn-secondary'} btn-sm" data-action="react" data-id="${d.id}"><i class="fa-solid fa-heart"></i> ${d.reactions}</button>
+          <button class="btn btn-secondary btn-sm"><i class="fa-regular fa-bookmark"></i> Save</button>
+          <button class="btn btn-ghost btn-sm"><i class="fa-solid fa-flag"></i> Report</button>
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <h3 style="font-size:14.5px; margin-bottom:12px;">Comments (${d.comments.length})</h3>
+        <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:14px;">
+          ${d.comments.map(c=>`
+          <div style="display:flex; gap:10px;">
+            <div class="avatar-sq" style="width:28px;height:28px;font-size:10px;">${c.anonymous?'<i class="fa-solid fa-user-secret" style="font-size:11px;"></i>':c.author.split(' ').map(w=>w[0]).join('')}</div>
+            <div style="flex:1;"><div class="small" style="font-weight:700;">${c.anonymous?'Anonymous':c.author} <span class="muted" style="font-weight:400;">· ${c.when}</span></div><div class="small" style="margin-top:2px;">${c.content}</div></div>
+          </div>`).join('') || `<p class="small muted">No comments yet — be the first to reply.</p>`}
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input class="input" id="commentInput" placeholder="Add a comment…">
+          <button class="btn btn-primary btn-sm" data-action="add-comment" data-id="${d.id}">Post</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card card-pad" style="border-color:var(--gold-soft); background:linear-gradient(180deg, var(--gold-soft) 0%, var(--paper-raised) 90px);">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--gold-dark);"></i><h3 style="font-size:14.5px;">AI Discussion Summary</h3></div>
+        <div class="small" style="margin-bottom:12px;"><b>Executive summary</b><p style="margin-top:3px;">${d.aiSummary.exec}</p></div>
+        <div class="small" style="margin-bottom:12px;"><b>Common experiences</b><ul style="padding-left:16px; margin-top:3px;">${d.aiSummary.common.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+        <div class="small" style="margin-bottom:12px;"><b>Key insights</b><ul style="padding-left:16px; margin-top:3px;">${d.aiSummary.insights.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+        <div class="small" style="margin-bottom:12px;"><b>Consensus</b><p style="margin-top:3px;">${d.aiSummary.consensus}</p></div>
+        ${d.aiSummary.conflicting.length?`<div class="small" style="margin-bottom:12px;"><b style="color:var(--amber);">Conflicting reports</b><ul style="padding-left:16px; margin-top:3px;">${d.aiSummary.conflicting.map(c=>`<li>${c}</li>`).join('')}</ul></div>`:''}
+        <div class="small" style="margin-bottom:12px;"><b style="color:var(--rose);">Caveats</b><p style="margin-top:3px;">${d.aiSummary.caveats}</p></div>
+        <div class="small"><b style="color:var(--green);">Actionable takeaways</b><ul style="padding-left:16px; margin-top:3px;">${d.aiSummary.actionable.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+        <hr class="rule">
+        <div class="small muted" style="margin-bottom:8px;">This is AI synthesis of community reports below — not fabricated content.</div>
+        <div style="display:flex; gap:8px;">
+          <input class="input" id="askAiInput" placeholder="Ask AI about this discussion…">
+          <button class="btn btn-gold btn-sm" data-action="ask-ai" data-id="${d.id}">Ask</button>
+        </div>
+        <div id="askAiAnswer"></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ======================================================================
+   RESUME BUILDER
+   ====================================================================== */
+function screenResumeBuilder(){
+  const r = resumeById(state.activeResumeId);
+  return `
+  <div class="page-head">
+    <div><span class="eyebrow">Resume system</span><h1>Resume builder</h1><p class="sub">Career track: <b>${r.careerTrack}</b> · Target role: <b>${r.targetRole}</b></p></div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <select class="input" style="width:220px;" data-action="switch-resume">
+        ${DATA.resumes.map(x=>`<option value="${x.id}" ${x.id===r.id?'selected':''}>${x.name}</option>`).join('')}
+      </select>
+      <button class="btn btn-secondary btn-sm" data-open="new-resume-version"><i class="fa-solid fa-plus"></i> New version</button>
+      <button class="btn btn-primary btn-sm" data-action="export-resume"><i class="fa-solid fa-download"></i> Export</button>
+    </div>
+  </div>
+  <div class="tab-row">
+    <button class="tab-btn active">Builder</button>
+    <button class="tab-btn" data-nav="resume-analysis">Analysis &amp; ATS</button>
+    <button class="tab-btn" data-nav="jd-customize">JD Customization</button>
+  </div>
+
+  <div class="grid grid-2">
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card card-pad">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label class="field-label" style="margin:0;">Professional summary</label>
+          <span class="small muted" id="autosaveTag"><i class="fa-solid fa-check"></i> Saved</span>
+        </div>
+        <textarea class="input" rows="4" data-action="edit-summary">${r.summary}</textarea>
+      </div>
+
+      <div class="card card-pad">
+        <label class="field-label">Section order — ${r.careerTrack} track</label>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          ${r.sections.map((s,i)=>`
+          <div style="display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--line); border-radius:8px;">
+            <i class="fa-solid fa-grip-vertical" style="color:var(--ink-200);"></i>
+            <span class="small" style="flex:1; font-weight:600;">${s}</span>
+            <button class="btn-ghost btn-sm" data-action="move-section" data-dir="up" data-idx="${i}"><i class="fa-solid fa-chevron-up"></i></button>
+            <button class="btn-ghost btn-sm" data-action="move-section" data-dir="down" data-idx="${i}"><i class="fa-solid fa-chevron-down"></i></button>
+          </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <label class="field-label">Technical skills</label>
+        <div class="chip-row">${DATA.user.skills.map(s=>`<span class="chip active small">${s}</span>`).join('')}<button class="chip small" data-nav="profile">+ Edit in profile</button></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card card-pad" style="position:sticky; top:76px;">
+        <div class="small muted" style="margin-bottom:10px; display:flex; justify-content:space-between;"><span>Live preview</span><span>v${r.id==='r1'?'3.2':'1.4'} · edited ${r.lastEdited}</span></div>
+        <div style="background:#fff; border:1px solid var(--line); border-radius:8px; padding:22px; font-family:var(--font-body);">
+          <div style="font-family:var(--font-display); font-weight:700; font-size:16px;">${DATA.user.name}</div>
+          <div class="small muted" style="margin-bottom:10px;">${DATA.user.location} · ${r.targetRole} candidate</div>
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-400); border-bottom:1px solid var(--line); padding-bottom:3px; margin-bottom:6px;">Summary</div>
+          <div class="small" style="margin-bottom:12px;" id="previewSummary">${r.summary}</div>
+          ${r.sections.slice(1).map(s=>`
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-400); border-bottom:1px solid var(--line); padding-bottom:3px; margin-bottom:6px; margin-top:12px;">${s}</div>
+          <div class="small muted">${sectionPlaceholder(s)}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function sectionPlaceholder(s){
+  const map = {
+    "Experience":"SDE Intern, Nimbus Cloud — reduced pipeline latency 18% via async batching.",
+    "Projects":"CartPilot — retry-safe order queue with idempotent write handling.",
+    "Technical Skills":DATA.user.skills.join(', '),
+    "Education":DATA.user.education,
+    "Certifications":"AWS Cloud Practitioner (in progress)",
+  };
+  return map[s]||"—";
+}
+
+/* ======================================================================
+   RESUME ANALYSIS
+   ====================================================================== */
+function screenResumeAnalysis(){
+  const r = resumeById(state.activeResumeId);
+  return `
+  <div class="page-head">
+    <div><span class="eyebrow">Resume system</span><h1>Resume analysis</h1><p class="sub">${r.name} · target: ${r.targetRole}</p></div>
+  </div>
+  <div class="tab-row">
+    <button class="tab-btn" data-nav="resume-builder">Builder</button>
+    <button class="tab-btn active">Analysis &amp; ATS</button>
+    <button class="tab-btn" data-nav="jd-customize">JD Customization</button>
+  </div>
+
+  <div class="grid grid-2" style="margin-bottom:18px;">
+    <div class="card card-pad" style="text-align:center;">
+      ${scoreRing(r.atsScore)}
+      <h3 style="font-size:16px; margin-top:12px;">Overall resume score</h3>
+      <p class="small muted">Accurate, relevant, machine-readable representation of your qualifications.</p>
+    </div>
+    <div class="card card-pad">
+      <h3 style="font-size:14.5px; margin-bottom:10px;">ATS keyword coverage</h3>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        ${r.keywordCoverage.map(k=>`
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="small">${k.k}</span>
+          <span class="chip small ${k.hit?'on-green':'on-rose'}"><i class="fa-solid ${k.hit?'fa-check':'fa-xmark'}"></i> ${k.hit?'Covered':'Missing'}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-bottom:18px;">
+    <div class="card card-pad">
+      <h3 style="font-size:14.5px; margin-bottom:10px; color:var(--green);"><i class="fa-solid fa-circle-check"></i> Strengths</h3>
+      <ul style="padding-left:18px; display:flex; flex-direction:column; gap:6px;">${r.strengths.map(s=>`<li class="small">${s}</li>`).join('')}</ul>
+    </div>
+    <div class="card card-pad">
+      <h3 style="font-size:14.5px; margin-bottom:10px; color:var(--rose);"><i class="fa-solid fa-triangle-exclamation"></i> Weaknesses &amp; missing evidence</h3>
+      <ul style="padding-left:18px; display:flex; flex-direction:column; gap:6px;">${r.weaknesses.map(s=>`<li class="small">${s}</li>`).join('')}</ul>
+    </div>
+  </div>
+
+  <div class="card card-pad ${DATA.premium?'':'lock-wrap'}" style="min-height:${DATA.premium?'auto':'260px'};">
+    <h3 style="font-size:15px; margin-bottom:4px;"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--gold-dark);"></i> AI role-specific rewriting</h3>
+    <p class="small muted" style="margin-bottom:14px;">Select a target role and section — CareerZenith drafts improved content for you to accept or reject. Nothing is added to your resume automatically.</p>
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <select class="input" style="max-width:220px;" id="rewriteRole"><option>Backend Engineer</option><option>Full-Stack Engineer</option><option>Data Engineer</option></select>
+      <select class="input" style="max-width:220px;" id="rewriteSection"><option>Professional Summary</option><option>Experience — Nimbus Cloud</option><option>Project — CartPilot</option></select>
+      <button class="btn btn-primary btn-sm" data-action="ai-rewrite">Generate rewrite</button>
+    </div>
+    <div id="rewriteResult"></div>
+    ${DATA.premium?'':`<div class="lock-veil"><i class="fa-solid fa-lock"></i><b class="small">Premium feature</b><p class="small muted">AI role-specific rewriting is part of Premium.</p><button class="btn btn-gold btn-sm" data-nav="premium">Upgrade to unlock</button></div>`}
+  </div>`;
+}
+
+/* ======================================================================
+   JD CUSTOMIZATION
+   ====================================================================== */
+function screenJDCustomize(){
+  return `
+  <div class="page-head">
+    <div><span class="eyebrow">Resume system</span><h1>JD-based customization</h1><p class="sub">Job Description → Analyze → Compare → Identify gaps → Customize → Save version</p></div>
+  </div>
+  <div class="tab-row">
+    <button class="tab-btn" data-nav="resume-builder">Builder</button>
+    <button class="tab-btn" data-nav="resume-analysis">Analysis &amp; ATS</button>
+    <button class="tab-btn active">JD Customization</button>
+  </div>
+
+  <div class="card card-pad" style="margin-bottom:18px;">
+    <label class="field-label">Paste or upload a job description</label>
+    <textarea class="input" rows="6" id="jdTextarea" placeholder="Paste the JD here…">${state.jdText}</textarea>
+    <div style="display:flex; gap:10px; margin-top:10px;">
+      <button class="btn btn-secondary btn-sm"><i class="fa-solid fa-upload"></i> Upload file</button>
+      <button class="btn btn-primary btn-sm" data-action="analyze-jd">Analyze JD</button>
+      <button class="btn btn-ghost btn-sm" data-action="fill-sample-jd">Use sample JD (Verilume)</button>
+    </div>
+  </div>
+
+  ${state.jdAnalyzed ? jdResults() : `<div class="empty-state card"><i class="fa-solid fa-file-magnifying-glass"></i><h4>No JD analyzed yet</h4><p class="small">Paste a job description above and click Analyze.</p></div>`}
+  `;
+}
+function jdResults(){
+  const required = ["Python","System Design","Docker","AWS"];
+  const profile = DATA.user.skills;
+  const resumeSkills = ["Python","Docker"];
+  const rows = required.map(r=>{
+    const inProfile = profile.includes(r);
+    const onResume = resumeSkills.includes(r);
+    let status, cls;
+    if(onResume){status="Demonstrated on resume"; cls="on-green";}
+    else if(inProfile){status="Known, but not evidenced on resume"; cls="on-amber";}
+    else{status="Missing skill"; cls="on-rose";}
+    return {r, status, cls};
+  });
+  return `
+  <div class="grid grid-2">
+    <div class="card card-pad">
+      <h3 style="font-size:14.5px; margin-bottom:12px;">Requirement comparison</h3>
+      <table style="width:100%; border-collapse:collapse;">
+        <thead><tr class="small muted" style="text-align:left;"><th style="padding:6px 0;">Requirement</th><th>Status</th></tr></thead>
+        <tbody>
+        ${rows.map(r=>`<tr style="border-top:1px solid var(--line-soft);"><td class="small" style="padding:8px 0; font-weight:600;">${r.r}</td><td style="padding:8px 0;"><span class="chip small ${r.cls}">${r.status}</span></td></tr>`).join('')}
+        </tbody>
+      </table>
+      <p class="small muted" style="margin-top:10px;">Distinguishing a <b>missing skill</b> from a <b>skill you have but haven't demonstrated</b> — never encouraging false claims.</p>
+    </div>
+    <div class="card card-pad">
+      <h3 style="font-size:14.5px; margin-bottom:12px;">Recommended changes</h3>
+      <ul style="padding-left:18px; display:flex; flex-direction:column; gap:8px;">
+        <li class="small">Add a System Design bullet describing a specific design decision you made in CartPilot.</li>
+        <li class="small">Surface AWS usage explicitly — name the service (e.g. S3, EC2) rather than listing "AWS" alone.</li>
+        <li class="small">Reorder Projects above Education — this JD weighs hands-on systems experience heavily.</li>
+      </ul>
+      <button class="btn btn-gold btn-block" style="margin-top:16px;" data-action="generate-targeted-resume">Generate targeted resume version</button>
+    </div>
+  </div>`;
+}
+
+/* ======================================================================
+   CAREER PROFILE
+   ====================================================================== */
+function screenProfile(){
+  const u = DATA.user;
+  return `
+  <div class="page-head">
+    <div><span class="eyebrow">Career profile</span><h1>${u.name}</h1><p class="sub">${u.location} · ${u.careerTrack} track</p></div>
+    <button class="btn btn-secondary" data-nav="community" data-view="community-profile">View community profile</button>
+  </div>
+
+  <div class="card card-pad" style="margin-bottom:18px; display:flex; align-items:center; gap:18px;">
+    ${scoreRing(u.profileCompleteness)}
+    <div style="flex:1;">
+      <h3 style="font-size:15px;">Profile completeness: ${u.profileCompleteness}%</h3>
+      <p class="small muted">A more complete profile sharpens every Opportunity Score and Fit breakdown you see on the job board.</p>
+      <div class="bar" style="margin-top:8px;"><div class="fill" style="width:${u.profileCompleteness}%; background:var(--gold);"></div></div>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card card-pad"><h3 style="font-size:14.5px; margin-bottom:10px;">Education</h3><p class="small">${u.education}</p></div>
+    <div class="card card-pad"><h3 style="font-size:14.5px; margin-bottom:10px;">Experience</h3><p class="small">${u.experience}</p></div>
+    <div class="card card-pad"><h3 style="font-size:14.5px; margin-bottom:10px;">Skills</h3><div class="chip-row">${u.skills.map(s=>`<span class="chip active small">${s}</span>`).join('')}</div></div>
+    <div class="card card-pad"><h3 style="font-size:14.5px; margin-bottom:10px;">Career goal</h3><p class="small">${u.careerGoal}</p></div>
+    <div class="card card-pad"><h3 style="font-size:14.5px; margin-bottom:10px;">Preferred roles</h3><div class="chip-row">${u.preferredRoles.map(s=>`<span class="chip small">${s}</span>`).join('')}</div></div>
+    <div class="card card-pad"><h3 style="font-size:14.5px; margin-bottom:10px;">Preferred locations</h3><div class="chip-row">${u.preferredLocations.map(s=>`<span class="chip small">${s}</span>`).join('')}</div></div>
+  </div>`;
+}
+
+/* ======================================================================
+   PREMIUM
+   ====================================================================== */
+function screenPremium(){
+  return `
+  <div class="page-head"><div><span class="eyebrow">Premium</span><h1>Better career outcomes, not feature locking</h1><p class="sub">Premium unlocks the intelligence layer that turns matches into offers.</p></div></div>
+  <div class="grid grid-2">
+    <div class="card card-pad">
+      <h3 style="font-size:15px; margin-bottom:12px;">Free</h3>
+      <ul style="display:flex; flex-direction:column; gap:9px; margin-bottom:16px;">
+        ${["Basic resume builder","Basic templates","Career-track selection","Opportunity Score"].map(f=>`<li class="small"><i class="fa-solid fa-check" style="color:var(--green); margin-right:8px;"></i>${f}</li>`).join('')}
+      </ul>
+      <button class="btn btn-secondary btn-block" disabled>Current plan</button>
+    </div>
+    <div class="card card-pad" style="border-color:var(--gold); box-shadow:0 0 0 2px var(--gold-soft);">
+      <div class="chip on-gold" style="margin-bottom:8px;">Recommended</div>
+      <h3 style="font-size:15px; margin-bottom:12px;">Premium — ₹499/mo</h3>
+      <ul style="display:flex; flex-direction:column; gap:9px; margin-bottom:16px;">
+        ${["Career-specific advanced templates","AI role-specific rewriting","JD customization workflow","Skill-gap analysis","Multiple resume versions","Advanced ATS insights","Detailed opportunity intelligence","Premium exports"].map(f=>`<li class="small"><i class="fa-solid fa-check" style="color:var(--gold-dark); margin-right:8px;"></i>${f}</li>`).join('')}
+      </ul>
+      ${DATA.premium?`<button class="btn btn-secondary btn-block" disabled><i class="fa-solid fa-check"></i> Active</button>`:`<button class="btn btn-gold btn-block" data-action="go-premium">Upgrade now</button>`}
+    </div>
+  </div>`;
+}
+
+/* ======================================================================
+   CREDITS / REPUTATION
+   ====================================================================== */
+function screenCredits(){
+  return `
+  <div class="page-head"><div><span class="eyebrow">Growth loop</span><h1>Career Credits &amp; reputation</h1><p class="sub">Contribute → earn reputation → get Career Credits → return.</p></div></div>
+  <div class="grid grid-2" style="margin-bottom:18px;">
+    <div class="card card-pad">
+      <h3 style="font-size:14.5px; margin-bottom:10px;">Reputation</h3>
+      <div style="font-size:26px; font-weight:700; font-family:var(--font-display);">${DATA.reputation.score}</div>
+      <div class="small muted" style="margin-bottom:10px;">${DATA.reputation.tier} · ${DATA.reputation.contributions} contributions</div>
+      <div class="chip-row">${DATA.reputation.badges.map(b=>`<span class="chip on-gold small">${b}</span>`).join('')}</div>
+    </div>
+    <div class="card card-pad">
+      <h3 style="font-size:14.5px; margin-bottom:10px;">Career Credits balance</h3>
+      <div style="font-size:26px; font-weight:700; font-family:var(--font-mono); color:var(--gold-dark);">${DATA.credits.balance}</div>
+      <div class="small muted">Redeemable for premium scans, exports, and featured applications.</div>
+    </div>
+  </div>
+  <div class="grid grid-2">
+    <div class="card card-pad">
+      <h3 style="font-size:14.5px; margin-bottom:10px;">Ways to earn</h3>
+      <ul style="display:flex; flex-direction:column; gap:8px;">
+        <li class="small">Share an interview or OA experience — <b>+40</b></li>
+        <li class="small">Receive helpful reactions — <b>+15</b> per milestone</li>
+        <li class="small">Complete a profile section — <b>+20</b></li>
+        <li class="small">Weekly login streak — <b>+10</b></li>
+      </ul>
+    </div>
+    <div class="card card-pad">
+      <h3 style="font-size:14.5px; margin-bottom:10px;">Transaction history</h3>
+      <div style="display:flex; flex-direction:column;">
+        ${DATA.credits.ledger.map(l=>`
+        <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line-soft);">
+          <div><div class="small" style="font-weight:600;">${l.label}</div><div class="small muted">${l.when}</div></div>
+          <div class="mono small" style="font-weight:700; color:${l.delta>0?'var(--green)':'var(--rose)'};">${l.delta>0?'+':''}${l.delta}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ======================================================================
+   SETTINGS
+   ====================================================================== */
+function screenSettings(){
+  return `
+  <div class="page-head"><div><span class="eyebrow">Settings</span><h1>Account &amp; preferences</h1></div></div>
+  <div class="grid grid-2">
+    <div class="card card-pad"><h3 style="font-size:14.5px; margin-bottom:10px;">Account</h3><div class="field"><label class="field-label">Name</label><input class="input" value="${DATA.user.name}"></div><div class="field"><label class="field-label">Email</label><input class="input" value="aarav.mehta@vitstudent.ac.in"></div></div>
+    <div class="card card-pad"><h3 style="font-size:14.5px; margin-bottom:10px;">Privacy</h3>
+      <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line-soft);"><span class="small">Default to anonymous posting</span><input type="checkbox"></div>
+      <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line-soft);"><span class="small">Show profile in community</span><input type="checkbox" checked></div>
+    </div>
+    <div class="card card-pad"><h3 style="font-size:14.5px; margin-bottom:10px;">Notification preferences</h3>
+      <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line-soft);"><span class="small">Recommended jobs</span><input type="checkbox" checked></div>
+      <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line-soft);"><span class="small">Discussion replies</span><input type="checkbox" checked></div>
+    </div>
+    <div class="card card-pad"><h3 style="font-size:14.5px; margin-bottom:10px; color:var(--rose);">Danger zone</h3><button class="btn btn-danger btn-sm">Delete account</button></div>
+  </div>`;
+}
+
+/* ======================================================================
+   P2 STUBS — Employer / Admin
+   ====================================================================== */
+function screenStub(title, icon, desc, preview){
+  return `
+  <div class="page-head"><div><span class="eyebrow">Expansion — P2</span><h1><i class="fa-solid ${icon}" style="color:var(--gold-dark); font-size:20px; margin-right:8px;"></i>${title}</h1><p class="sub">${desc}</p></div></div>
+  ${preview}`;
+}
+function screenEmployerPreview(){
+  return `
+  <div class="grid grid-3">
+    <div class="card card-pad"><i class="fa-solid fa-building" style="color:var(--indigo);"></i><h4 style="font-size:13.5px; margin:8px 0 4px;">Company profile</h4><p class="small muted">Verified badge, culture content, open roles.</p></div>
+    <div class="card card-pad"><i class="fa-solid fa-plus" style="color:var(--indigo);"></i><h4 style="font-size:13.5px; margin:8px 0 4px;">Create &amp; publish jobs</h4><p class="small muted">Structured JD builder feeding directly into the job board.</p></div>
+    <div class="card card-pad"><i class="fa-solid fa-users" style="color:var(--indigo);"></i><h4 style="font-size:13.5px; margin:8px 0 4px;">Applicant overview</h4><p class="small muted">Pipeline view synced with candidate Application Tracker status.</p></div>
+  </div>`;
+}
+function screenAdminPreview(){
+  return `
+  <div class="grid grid-3">
+    <div class="card card-pad"><i class="fa-solid fa-flag" style="color:var(--rose);"></i><h4 style="font-size:13.5px; margin:8px 0 4px;">Report queue</h4><p class="small muted">Anonymous-content review with identity-protection safeguards.</p></div>
+    <div class="card card-pad"><i class="fa-solid fa-circle-check" style="color:var(--green);"></i><h4 style="font-size:13.5px; margin:8px 0 4px;">Company verification</h4><p class="small muted">Verify employer accounts before job publishing.</p></div>
+    <div class="card card-pad"><i class="fa-solid fa-chart-line" style="color:var(--indigo);"></i><h4 style="font-size:13.5px; margin:8px 0 4px;">Platform analytics</h4><p class="small muted">Acquisition, retention, and monetization funnel across all three pillars.</p></div>
+  </div>`;
+}
+
+/* ======================================================================
+   GLOBAL OVERLAYS: notifications, search, paywall, misc modals
+   ====================================================================== */
+let notifOpen=false, searchOpen=false, paywallOpen=false, activeModal=null;
+
+function renderNotifDrawer(){
+  if(!notifOpen) return '';
+  return `
+  <div class="drawer-overlay" data-close="notif"></div>
+  <div class="drawer">
+    <div class="modal-head"><h3>Notifications</h3><button class="modal-close" data-close="notif"><i class="fa-solid fa-xmark"></i></button></div>
+    <div>
+      ${DATA.notifications.map(n=>`
+      <div style="display:flex; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line-soft); background:${n.unread?'var(--indigo-soft)':'transparent'};">
+        <i class="fa-solid ${n.icon}" style="color:var(--indigo); margin-top:2px;"></i>
+        <div><div class="small">${n.text}</div><div class="small muted" style="margin-top:2px;">${n.when}</div></div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderSearchModal(){
+  if(!searchOpen) return '';
+  const q = (state._searchQ||'').toLowerCase();
+  let results=[];
+  if(q){
+    DATA.jobs.forEach(j=>{ if((j.title+j.company).toLowerCase().includes(q)) results.push({type:'Job', label:`${j.title} — ${j.company}`, route:'job-detail', id:j.id}); });
+    DATA.discussions.forEach(d=>{ if(d.title.toLowerCase().includes(q)) results.push({type:'Discussion', label:d.title, route:'discussion', id:d.id}); });
+    SKILL_LIB.forEach(s=>{ if(s.toLowerCase().includes(q)) results.push({type:'Skill', label:s, route:'jobs', id:''}); });
+  }
+  return `
+  <div class="modal-overlay" data-close="search">
+    <div class="modal wide" onclick="event.stopPropagation()">
+      <div class="modal-head"><h3>Search CareerZenith</h3><button class="modal-close" data-close="search"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-body">
+        <input class="input" placeholder="Search jobs, discussions, companies, skills…" id="globalSearchInput" value="${state._searchQ||''}" autofocus>
+        <div style="margin-top:14px; display:flex; flex-direction:column; gap:6px; max-height:340px; overflow-y:auto;">
+          ${q? (results.length? results.map(r=>`
+            <div class="job-row" data-nav="${r.route}" data-id="${r.id}" data-close-after="search" style="display:flex; justify-content:space-between; padding:10px; border:1px solid var(--line); border-radius:8px; cursor:pointer;">
+              <span class="small">${r.label}</span><span class="chip small">${r.type}</span>
+            </div>`).join('') : `<p class="small muted">No results for "${q}"</p>`)
+          : `<p class="small muted">Recent: <a href="#" data-nav="jobs" data-close-after="search" style="color:var(--indigo);">Backend Engineer</a>, <a href="#" data-nav="community" data-close-after="search" style="color:var(--indigo);">Meridian Systems interviews</a></p>`}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderPaywallModal(){
+  if(!paywallOpen) return '';
+  return `
+  <div class="modal-overlay" data-close="paywall">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-body" style="text-align:center; padding:32px 26px;">
+        <i class="fa-solid fa-gem" style="font-size:28px; color:var(--gold-dark);"></i>
+        <h3 style="font-size:18px; margin:14px 0 6px;">This is a Premium feature</h3>
+        <p class="small muted" style="margin-bottom:20px;">Unlock AI rewriting, JD customization, and advanced ATS insight — better outcomes, not arbitrary locks.</p>
+        <button class="btn btn-gold btn-block" data-nav="premium" data-close-after="paywall">See Premium plans</button>
+        <button class="btn btn-ghost btn-block" style="margin-top:6px;" data-close="paywall">Not now</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* generic small modals: apply confirm, create discussion, log application, app detail, new resume version */
+function renderAppModal(){
+  if(!activeModal) return '';
+  if(activeModal.type==='apply-confirm') return applyConfirmModal(activeModal.jobId);
+  if(activeModal.type==='create-discussion') return createDiscussionModal(activeModal.jobId);
+  if(activeModal.type==='log-application') return logApplicationModal();
+  if(activeModal.type==='app-detail') return appDetailModal(activeModal.id);
+  if(activeModal.type==='new-resume-version') return newResumeVersionModal();
+  return '';
+}
+
+function applyConfirmModal(jobId){
+  const j = jobById(jobId);
+  return `
+  <div class="modal-overlay" data-close="app-modal">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-head"><h3>Apply externally</h3><button class="modal-close" data-close="app-modal"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-body">
+        <p class="small" style="margin-bottom:14px;">CareerZenith doesn't own the application — apply on ${j.company}'s site, then confirm here to start tracking.</p>
+        <a href="#" class="btn btn-secondary btn-block" style="margin-bottom:10px;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open ${j.company} application page</a>
+        <button class="btn btn-primary btn-block" data-action="mark-applied" data-id="${j.id}">I've applied — add to tracker</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function createDiscussionModal(jobId){
+  const j = jobId?jobById(jobId):null;
+  return `
+  <div class="modal-overlay" data-close="app-modal">
+    <div class="modal wide" onclick="event.stopPropagation()">
+      <div class="modal-head"><h3>Start a discussion</h3><button class="modal-close" data-close="app-modal"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-body">
+        <div class="field"><label class="field-label">Title</label><input class="input" id="newDiscTitle" placeholder="e.g. Meridian Systems OA — what to expect"></div>
+        <div class="field"><label class="field-label">Category</label><select class="input" id="newDiscCat">${CATEGORIES.map(c=>`<option ${j&&c==='Interviews'?'selected':''}>${c}</option>`).join('')}</select></div>
+        ${j?`<div class="field"><label class="field-label">Linked opportunity</label><div class="chip on-green">${j.title} — ${j.company}</div></div>`:''}
+        <div class="field"><label class="field-label">Content</label><textarea class="input" rows="4" id="newDiscContent" placeholder="Share what happened…"></textarea></div>
+        <div class="field" style="display:flex; align-items:center; gap:8px;"><input type="checkbox" id="newDiscAnon" checked><label class="small" for="newDiscAnon">Post anonymously — your identity stays protected</label></div>
+        <button class="btn btn-primary btn-block" data-action="submit-discussion" data-jobid="${jobId||''}">Post discussion</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function logApplicationModal(){
+  return `
+  <div class="modal-overlay" data-close="app-modal">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-head"><h3>Log an application</h3><button class="modal-close" data-close="app-modal"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-body">
+        <div class="field"><label class="field-label">Company</label><input class="input" placeholder="e.g. Cascade Robotics"></div>
+        <div class="field"><label class="field-label">Position</label><input class="input" placeholder="e.g. Backend Engineer"></div>
+        <div class="grid grid-2">
+          <div class="field"><label class="field-label">Application date</label><input class="input" type="date"></div>
+          <div class="field"><label class="field-label">Source</label><select class="input"><option>Company site</option><option>LinkedIn</option><option>CareerZenith</option><option>Referral</option></select></div>
+        </div>
+        <div class="field"><label class="field-label">Status</label><select class="input">${STATUS_FLOW.map(s=>`<option>${s}</option>`).join('')}</select></div>
+        <div class="field"><label class="field-label">Notes</label><textarea class="input" rows="3"></textarea></div>
+        <button class="btn btn-primary btn-block" data-action="submit-log-application">Save application</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function appDetailModal(id){
+  const a = DATA.applications.find(x=>x.id===id); const j = jobById(a.jobId);
+  return `
+  <div class="modal-overlay" data-close="app-modal">
+    <div class="modal wide" onclick="event.stopPropagation()">
+      <div class="modal-head"><h3>${j.title} — ${j.company}</h3><button class="modal-close" data-close="app-modal"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-body">
+        <div class="field"><label class="field-label">Status</label>
+          <select class="input" data-action="change-status" data-id="${a.id}">${[...STATUS_FLOW,"Rejected","Withdrawn"].map(s=>`<option ${s===a.status?'selected':''}>${s}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label class="field-label">Timeline</label>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+          ${a.timeline.map(t=>`<div style="display:flex; justify-content:space-between;" class="small"><span>${t.stage}</span><span class="muted">${t.date}</span></div>`).join('')}
+          </div>
+        </div>
+        <div class="field"><label class="field-label">Notes</label><textarea class="input" rows="3" data-action="edit-note" data-id="${a.id}">${a.notes}</textarea></div>
+        <button class="btn btn-secondary btn-block" data-nav="job-detail" data-id="${j.id}" data-close-after="app-modal">View job details</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function newResumeVersionModal(){
+  return `
+  <div class="modal-overlay" data-close="app-modal">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-head"><h3>New resume version</h3><button class="modal-close" data-close="app-modal"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-body">
+        <div class="field"><label class="field-label">Version name</label><input class="input" id="newResumeName" placeholder="e.g. Data Engineer Variant"></div>
+        <div class="field"><label class="field-label">Target role</label><input class="input" id="newResumeRole" placeholder="e.g. Data Engineer"></div>
+        <div class="${DATA.resumes.length>=2 && !DATA.premium?'lock-wrap':''}">
+          <button class="btn btn-primary btn-block" data-action="submit-new-resume" ${DATA.resumes.length>=2 && !DATA.premium?'disabled':''}>Create version</button>
+          ${DATA.resumes.length>=2 && !DATA.premium?`<div class="lock-veil" style="position:static; backdrop-filter:none; background:none; margin-top:10px;"><span class="small muted">Free plan includes 2 resume versions — <a href="#" data-nav="premium" data-close-after="app-modal" style="color:var(--indigo); font-weight:600;">upgrade for unlimited</a>.</span></div>`:''}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ======================================================================
+   EVENT WIRING
+   ====================================================================== */
+function wireGlobalEvents(){
+  document.querySelectorAll('[data-nav]').forEach(el=>{
+    el.addEventListener('click', e=>{
+      e.preventDefault();
+      const route = el.getAttribute('data-nav');
+      const params = {};
+      if(el.dataset.id) params.id = el.dataset.id;
+      if(el.dataset.tab) params.tab = el.dataset.tab;
+      if(el.dataset.filter!==undefined) params.filter = el.dataset.filter;
+      if(el.dataset.cat) params.cat = el.dataset.cat;
+      if(el.dataset.closeAfter){ closeOverlay(el.dataset.closeAfter); }
+      navigate(route, params);
+    });
+  });
+
+  document.querySelectorAll('[data-open]').forEach(el=>{
+    el.addEventListener('click', e=>{
+      e.preventDefault();
+      const what = el.getAttribute('data-open');
+      if(what==='notif'){ notifOpen=true; DATA.notifications.forEach(n=>n.unread=false); }
+      if(what==='search'){ searchOpen=true; }
+      if(what==='create-discussion'){ activeModal={type:'create-discussion', jobId:el.dataset.jobid}; }
+      if(what==='log-application'){ activeModal={type:'log-application'}; }
+      if(what==='app-detail'){ activeModal={type:'app-detail', id:el.dataset.id}; }
+      if(what==='new-resume-version'){ activeModal={type:'new-resume-version'}; }
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-close]').forEach(el=>{
+    el.addEventListener('click', e=>{
+      if(e.target!==el) return;
+      closeOverlay(el.getAttribute('data-close'));
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-action]').forEach(el=>{
+    el.addEventListener('click', handleAction);
+    if(el.tagName==='SELECT' || el.tagName==='TEXTAREA' || el.tagName==='INPUT'){
+      el.addEventListener('change', handleAction);
+    }
+  });
+
+  // search input live filter
+  const gsi = document.getElementById('globalSearchInput');
+  if(gsi){ gsi.addEventListener('input', e=>{ state._searchQ = e.target.value; render(); setTimeout(()=>{const i=document.getElementById('globalSearchInput'); if(i){i.focus(); i.setSelectionRange(i.value.length,i.value.length);}},0); }); }
+
+  const jobSearch = document.querySelector('[data-action="job-search"]');
+  if(jobSearch){ jobSearch.addEventListener('keyup', e=>{ if(e.key==='Enter') navigate('jobs',{q:e.target.value}); }); }
+}
+
+function closeOverlay(which){
+  if(which==='notif') notifOpen=false;
+  if(which==='search') searchOpen=false;
+  if(which==='paywall') paywallOpen=false;
+  if(which==='app-modal') activeModal=null;
+}
+
+function handleAction(e){
+  const el = e.currentTarget;
+  const action = el.getAttribute('data-action');
+  switch(action){
+    case 'toggle-save':{
+      const j = jobById(el.dataset.id); j.saved=!j.saved;
+      toast(j.saved?`Saved ${j.title}`:'Removed from saved', 'fa-bookmark');
+      render(); break;
+    }
+    case 'open-apply':{ activeModal={type:'apply-confirm', jobId:el.dataset.id}; render(); break; }
+    case 'mark-applied':{
+      const jobId = el.dataset.id; const j=jobById(jobId); j.applied=true;
+      DATA.applications.unshift({id:'a'+Date.now(), jobId, status:'Applied', dateApplied:new Date().toISOString().slice(0,10), source:'CareerZenith', notes:'', timeline:[{stage:'Saved',date:new Date().toISOString().slice(0,10)},{stage:'Applied',date:new Date().toISOString().slice(0,10)}]});
+      activeModal=null; toast(`Added ${j.title} to your Application Tracker`, 'fa-list-check');
+      navigate('applications'); break;
+    }
+    case 'react':{
+      const d = DATA.discussions.find(x=>x.id===el.dataset.id);
+      if(!d.myReaction){ d.reactions++; d.myReaction=true; DATA.reputation.score+=1; toast('Reaction added','fa-heart'); }
+      else{ d.reactions--; d.myReaction=false; }
+      render(); break;
+    }
+    case 'add-comment':{
+      const input = document.getElementById('commentInput'); const val = input.value.trim();
+      if(!val){ break; }
+      const d = DATA.discussions.find(x=>x.id===el.dataset.id);
+      d.comments.push({author:DATA.user.name, anonymous:false, content:val, when:'just now'});
+      DATA.credits.balance += 5; DATA.credits.ledger.unshift({label:'Posted a helpful comment', delta:+5, when:'just now'});
+      toast('Comment posted · +5 Career Credits','fa-coins');
+      render(); break;
+    }
+    case 'ask-ai':{
+      const input = document.getElementById('askAiInput'); const val = input.value.trim();
+      const box = document.getElementById('askAiAnswer');
+      if(!val) break;
+      box.innerHTML = `<div class="small" style="margin-top:10px; padding:10px; background:var(--paper-sunk); border-radius:8px;"><i class="fa-solid fa-spinner fa-spin"></i> Synthesizing from community reports…</div>`;
+      setTimeout(()=>{
+        box.innerHTML = `<div class="small" style="margin-top:10px; padding:10px; background:var(--paper-sunk); border-radius:8px;"><b>AI:</b> Based only on the reports in this thread, the loop structure and OA content are consistent across posters — I don't have enough reports here to answer beyond what's summarized above. Ask a more specific question and I'll point to the exact comment it comes from.</div>`;
+      }, 700);
+      break;
+    }
+    case 'submit-discussion':{
+      const title = document.getElementById('newDiscTitle').value.trim() || 'Untitled discussion';
+      const cat = document.getElementById('newDiscCat').value;
+      const content = document.getElementById('newDiscContent').value.trim() || '—';
+      const anon = document.getElementById('newDiscAnon').checked;
+      const jobId = el.dataset.jobid || null;
+      DATA.discussions.unshift({id:'d'+Date.now(), title, category:cat, author:DATA.user.name, anonymous:anon, jobId, company:jobId?jobById(jobId).company:null,
+        content, tags:[cat], reactions:0, myReaction:false, comments:[],
+        aiSummary:{exec:"This is a new discussion — AI synthesis will appear once more community reports come in.", common:["Not enough reports yet to identify common patterns."], insights:[], consensus:"No consensus yet — single report.", conflicting:[], caveats:"Early-stage thread with a single contributor.", actionable:["Check back once more replies come in."]}});
+      DATA.credits.balance += 40; DATA.credits.ledger.unshift({label:'Shared a new discussion', delta:+40, when:'just now'});
+      DATA.reputation.score += 6;
+      activeModal=null; toast('Discussion posted · +40 Career Credits','fa-coins');
+      navigate('community'); break;
+    }
+    case 'submit-log-application':{
+      DATA.applications.unshift({id:'a'+Date.now(), jobId:'j1', status:'Saved', dateApplied:new Date().toISOString().slice(0,10), source:'Manual', notes:'', timeline:[{stage:'Saved',date:new Date().toISOString().slice(0,10)}]});
+      activeModal=null; toast('Application logged','fa-list-check');
+      navigate('applications'); break;
+    }
+    case 'change-status':{
+      const a = DATA.applications.find(x=>x.id===el.dataset.id); a.status = el.value;
+      a.timeline.push({stage:el.value, date:new Date().toISOString().slice(0,10)});
+      toast(`Status updated to ${el.value}`,'fa-circle-check');
+      render(); break;
+    }
+    case 'edit-note':{
+      const a = DATA.applications.find(x=>x.id===el.dataset.id); a.notes = el.value; break;
+    }
+    case 'toggle-skill':{
+      const s = el.dataset.val;
+      const i = DATA.user.skills.indexOf(s);
+      if(i>-1) DATA.user.skills.splice(i,1); else DATA.user.skills.push(s);
+      render(); break;
+    }
+    case 'pick-track':{ state.onboardData.track = el.dataset.val; DATA.user.careerTrack = el.dataset.val; render(); break; }
+    case 'onboard-next':{ state.onboardStep = Math.min(state.onboardStep+1, ONBOARD_STEPS.length-1); render(); break; }
+    case 'onboard-back':{ state.onboardStep = Math.max(state.onboardStep-1, 0); render(); break; }
+    case 'onboard-finish':{ navigate('dashboard'); toast('Welcome to CareerZenith','fa-sparkles'); break; }
+    case 'do-login':{ navigate('dashboard'); break; }
+    case 'job-sort':{ render(); break; }
+    case 'export-apps':{ toast('Exporting application history to Excel…','fa-file-export'); break; }
+    case 'export-resume':{ toast('Exporting resume as PDF…','fa-download'); break; }
+    case 'switch-resume':{ state.activeResumeId = el.value; render(); break; }
+    case 'edit-summary':{
+      const r = resumeById(state.activeResumeId); r.summary = el.value;
+      const prev = document.getElementById('previewSummary'); if(prev) prev.textContent = el.value;
+      const tag = document.getElementById('autosaveTag');
+      if(tag){ tag.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving…'; setTimeout(()=>{ if(document.getElementById('autosaveTag')) document.getElementById('autosaveTag').innerHTML='<i class="fa-solid fa-check"></i> Saved'; }, 500); }
+      break;
+    }
+    case 'move-section':{
+      const r = resumeById(state.activeResumeId); const idx = parseInt(el.dataset.idx); const dir = el.dataset.dir;
+      const newIdx = dir==='up'?idx-1:idx+1;
+      if(newIdx<0||newIdx>=r.sections.length) break;
+      [r.sections[idx], r.sections[newIdx]] = [r.sections[newIdx], r.sections[idx]];
+      render(); break;
+    }
+    case 'ai-rewrite':{
+      if(!DATA.premium){ paywallOpen=true; render(); break; }
+      const role = document.getElementById('rewriteRole').value;
+      const section = document.getElementById('rewriteSection').value;
+      const out = document.getElementById('rewriteResult');
+      out.innerHTML = `<div class="small muted" style="margin-top:10px;"><i class="fa-solid fa-spinner fa-spin"></i> Generating for ${role} — ${section}…</div>`;
+      setTimeout(()=>{
+        out.innerHTML = `
+        <div class="grid grid-2" style="margin-top:14px;">
+          <div class="card card-pad" style="background:var(--paper-sunk);"><div class="small muted" style="margin-bottom:6px;">Before</div><div class="small">Computer Science graduate with backend-leaning internship experience.</div></div>
+          <div class="card card-pad" style="background:var(--green-soft);"><div class="small" style="margin-bottom:6px; color:var(--green); font-weight:600;">After</div><div class="small">Backend-focused engineer who shipped a retry-safe order queue (CartPilot) and reduced pipeline latency 18% during a cloud-services internship — targeting ${role} roles.</div></div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn btn-primary btn-sm" data-action="accept-rewrite">Accept</button>
+          <button class="btn btn-secondary btn-sm" data-action="reject-rewrite">Reject</button>
+        </div>`;
+        document.querySelectorAll('[data-action="accept-rewrite"],[data-action="reject-rewrite"]').forEach(b=>b.addEventListener('click', ev=>{
+          if(ev.currentTarget.dataset.action==='accept-rewrite'){
+            const r = resumeById(state.activeResumeId);
+            r.summary = "Backend-focused engineer who shipped a retry-safe order queue (CartPilot) and reduced pipeline latency 18% during a cloud-services internship.";
+            toast('Rewrite applied to resume','fa-check');
+            navigate('resume-builder');
+          } else { toast('Rewrite rejected — no changes made','fa-xmark'); out.innerHTML=''; }
+        }));
+      }, 800);
+      break;
+    }
+    case 'analyze-jd':{
+      state.jdText = document.getElementById('jdTextarea').value || DATA.jobs[4].description;
+      if(!DATA.premium){ paywallOpen=true; render(); break; }
+      state.jdAnalyzed = true; render(); break;
+    }
+    case 'fill-sample-jd':{
+      document.getElementById('jdTextarea').value = DATA.jobs[4].description + " Requires: " + DATA.jobs[4].requirements.join('; ');
+      state.jdText = document.getElementById('jdTextarea').value;
+      break;
+    }
+    case 'generate-targeted-resume':{
+      DATA.resumes.push({id:'r'+Date.now(), name:'Targeted — Verilume', targetRole:'Backend Engineer, Payments', careerTrack:'Technology', isDefault:false, atsScore:79, lastEdited:'just now',
+        sections:["Professional Summary","Projects","Experience","Technical Skills","Education"], summary:DATA.resumes[0].summary, keywordCoverage:DATA.resumes[0].keywordCoverage, strengths:DATA.resumes[0].strengths, weaknesses:DATA.resumes[0].weaknesses});
+      state.activeResumeId = DATA.resumes[DATA.resumes.length-1].id;
+      toast('New targeted resume version created','fa-file-circle-plus');
+      navigate('resume-builder'); break;
+    }
+    case 'go-premium':{
+      DATA.premium = true; toast('Welcome to Premium — AI tools unlocked','fa-gem'); render(); break;
+    }
+    case 'submit-new-resume':{
+      const name = document.getElementById('newResumeName').value || 'Untitled Version';
+      const role = document.getElementById('newResumeRole').value || 'Target Role';
+      DATA.resumes.push({id:'r'+Date.now(), name, targetRole:role, careerTrack:DATA.user.careerTrack, isDefault:false, atsScore:60, lastEdited:'just now',
+        sections:["Professional Summary","Experience","Projects","Technical Skills","Education"], summary:"New resume version — start editing your summary.", keywordCoverage:[], strengths:[], weaknesses:["Not yet analyzed."]});
+      state.activeResumeId = DATA.resumes[DATA.resumes.length-1].id;
+      activeModal=null; toast('New resume version created','fa-file-circle-plus');
+      navigate('resume-builder'); break;
+    }
+  }
+}
+
+/* init */
+render();
+</script>
+</body>
+</html>
